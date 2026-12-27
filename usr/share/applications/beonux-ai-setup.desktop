@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Setup Offline AI (Qwen 2.5)
-Comment=Download SHA-256 verified Qwen2.5-1.5B-Instruct model and start local AI service
+Name=Set Up Beonux AI
+Comment=Download it once (1.12 GB), then use it without the internet
 Exec=kitty -e sh -lc 'beonux-assist setup; echo ""; echo "Press Enter to close."; read -r _'
 Icon=beonux-ctl
 Terminal=false

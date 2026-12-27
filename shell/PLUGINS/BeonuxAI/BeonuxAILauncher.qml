@@ -57,7 +57,7 @@ Item {
                     items.push({
                         name: String(val),
                         icon: "material:calculate",
-                        comment: "Result of " + expr + " (select to copy)",
+                        comment: "Result of " + expr + ". Select to copy.",
                         action: "copy:" + String(val),
                         categories: ["Beonux AI"]
                     })
@@ -69,36 +69,36 @@ Item {
         const ql = q.toLowerCase()
         if (!q || ql.includes("dark") || ql.includes("theme") || ql.includes("dusk")) {
             items.push({
-                name: "Switch to Dusk (Dark Mode)",
+                name: "Switch to Dark Mode",
                 icon: "material:dark_mode",
-                comment: "Apply Beonux Dusk palette across shell and apps",
+                comment: "Use the Dusk colours everywhere",
                 action: "exec:dms ipc call theme dark",
                 categories: ["Beonux AI"]
             })
         }
         if (!q || ql.includes("light") || ql.includes("porcelain") || ql.includes("theme")) {
             items.push({
-                name: "Switch to Porcelain (Light Mode)",
+                name: "Switch to Light Mode",
                 icon: "material:light_mode",
-                comment: "Apply Beonux Porcelain palette across shell and apps",
+                comment: "Use the Porcelain colours everywhere",
                 action: "exec:dms ipc call theme light",
                 categories: ["Beonux AI"]
             })
         }
         if (!q || ql.includes("setup") || ql.includes("model") || ql.includes("qwen") || ql.includes("download")) {
             items.push({
-                name: "Setup Offline AI Model (Qwen 2.5 1.5B)",
+                name: "Set Up Beonux AI",
                 icon: "material:download",
-                comment: "Download SHA-256 verified GGUF and start beonux-ai.service",
+                comment: "Download it once (1.12 GB), then use it without the internet",
                 action: "exec:kitty -e sh -lc 'beonux-assist setup; echo \"\"; read -r _'",
                 categories: ["Beonux AI"]
             })
         }
         if (!q || ql.includes("status") || ql.includes("verity") || ql.includes("update")) {
             items.push({
-                name: "Open Terminal: beonux-ctl status",
+                name: "Check This System",
                 icon: "material:verified_user",
-                comment: "Verify A/B slot, dm-verity, and zero listening ports",
+                comment: "See the version and whether the system files are intact",
                 action: "exec:kitty -e sh -lc 'beonux-ctl status; read -r _'",
                 categories: ["Beonux AI"]
             })
@@ -110,7 +110,7 @@ Item {
                 items.unshift({
                     name: root.aiAnswer,
                     icon: "material:auto_awesome",
-                    comment: "Offline Beonux Assistant (select to copy)",
+                    comment: "Answer from Beonux AI. Select to copy.",
                     action: "copy:" + root.aiAnswer,
                     categories: ["Beonux AI"]
                 })

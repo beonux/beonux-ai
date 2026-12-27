@@ -16,9 +16,9 @@ The built-in list answers when the model does not. Check the service above, then
 journalctl --user -u beonux-ai.service -b
 ```
 
-## The setup says "SHA-256 mismatch"
+## The setup says that the download was damaged or changed
 
-The download was damaged or changed. Nothing was kept or started. Run the setup again. If it repeats, report it through the [security policy](../SECURITY.md).
+Its SHA-256 is not the expected one. Nothing was kept or started. Run the setup again. If it repeats, report it through the [security policy](../SECURITY.md).
 
 ## Turn it off and remove everything
 

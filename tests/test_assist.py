@@ -110,7 +110,7 @@ class TestAssist(unittest.TestCase):
         answer = json.loads(self.run_assist("ask", "hi", "--json"))
         self.assertEqual((answer["source"], answer["answer"]), ("local-llm", "Hello."))
         self.assertEqual(asked[0]["messages"][1]["content"], "hi")
-        self.assertIn("[Local AI] Hello.", self.run_assist("suggest", "dis"))
+        self.assertIn("[Beonux AI] Hello.", self.run_assist("suggest", "dis"))
 
     def test_an_answer_it_cannot_read_is_no_answer(self) -> None:
         """The built-in list steps in."""
@@ -165,13 +165,13 @@ class TestAssist(unittest.TestCase):
         sample = self.home / "sample.gguf"
         sample.write_bytes(b"GGUF-test")
         setup = ("setup", "--url", sample.as_uri(), "--sha256")
-        with self.assertRaisesRegex(SystemExit, "SHA-256 mismatch"):
+        with self.assertRaisesRegex(SystemExit, "damaged or changed"):
             self.run_assist(*setup, "0" * 64)
         self.assertEqual(list(self.model.parent.iterdir()), [])
         self.assertFalse((self.home / "activation").exists())
 
         digest = hashlib.sha256(sample.read_bytes()).hexdigest()
-        self.assertIn("verified", self.run_assist(*setup, digest))
+        self.assertIn("complete and correct", self.run_assist(*setup, digest))
         self.assertEqual(self.model.read_bytes(), b"GGUF-test")
         self.assertEqual(
             (self.home / "activation").read_text(encoding="utf-8"),
@@ -179,7 +179,14 @@ class TestAssist(unittest.TestCase):
         )
 
         sample.unlink()
-        self.assertIn("Verified existing model", self.run_assist(*setup, digest))
+        self.assertIn("already downloaded", self.run_assist(*setup, digest))
+
+    def test_says_so_when_the_download_cannot_start(self) -> None:
+        """Without a connection, people read what to do and not a Python error."""
+        missing = (self.home / "missing.gguf").as_uri()
+        with self.assertRaisesRegex(SystemExit, "Check your internet connection"):
+            self.run_assist("setup", "--url", missing)
+        self.assertEqual(list(self.model.parent.iterdir()), [])
 
     def test_reads_a_large_model_in_parts(self) -> None:
         """The real model is 1.12 GB, so it is never read at once."""
@@ -187,7 +194,7 @@ class TestAssist(unittest.TestCase):
         self.model.write_bytes(b"0" * 10_000_001)
         digest = hashlib.sha256(self.model.read_bytes()).hexdigest()
         self.assertIn(
-            "Verified existing model", self.run_assist("setup", "--sha256", digest)
+            "already downloaded", self.run_assist("setup", "--sha256", digest)
         )
 
     def test_any_permissions_file_gives_every_permission_a_value(self) -> None:
@@ -208,6 +215,34 @@ class TestFiles(unittest.TestCase):
         self.assertIn(
             "ConditionPathExists=%h/.local/share/beonux/models/default.gguf", text
         )
+
+    def test_one_name(self) -> None:
+        """People see Beonux AI, and no name of a model, a file format or a service."""
+        entry = (ROOT / "usr/share/applications/beonux-ai-setup.desktop").read_text(
+            encoding="utf-8"
+        )
+        shown = re.findall(r"^(?:Name|Comment)=(.*)$", entry, re.MULTILINE)
+        for path in (ROOT / "shell/PLUGINS/BeonuxAI").glob("*.qml"):
+            shown += re.findall(
+                r'\b(?:name|comment|text|placeholderText): "([^"]+)"',
+                path.read_text(encoding="utf-8"),
+            )
+        self.assertGreater(len(shown), 8)
+        for text in shown:
+            self.assertNotRegex(
+                text,
+                r"(?i)qwen|gguf|sha-256|offline ai|local ai|\.service|assistant|dm-verity",
+            )
+        self.assertIn("Set Up Beonux AI", shown)
+
+    def test_permissions_page_starts_from_the_saved_choice(self) -> None:
+        """A box that always starts ticked tells people that files are read when they are not."""
+        page = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAISettings.qml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('command: ["beonux-assist", "policy"]', page)
+        self.assertIn("root.allowFileRead = saved.allow_file_read", page)
+        self.assertIn("root.allowSettingsWrite = saved.allow_settings_write", page)
 
     def test_nothing_turns_it_on(self) -> None:
         """Off until the person says yes (D54): no preset and no package script."""

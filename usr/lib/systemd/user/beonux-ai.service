@@ -1,5 +1,5 @@
 [Unit]
-Description=Beonux Local Offline AI Inference Server (llama.cpp loopback)
+Description=Beonux AI, on this computer only
 ConditionPathExists=%h/.local/share/beonux/models/default.gguf
 After=default.target
 

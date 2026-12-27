@@ -1,7 +1,7 @@
 {
     "id": "beonuxAI",
-    "name": "Beonux AI & Search",
-    "description": "Offline-first local AI assistant, shared system-wide search, calculator, and natural-language system controls for Super+Space Spotlight.",
+    "name": "Beonux AI",
+    "description": "Ask in your own words, find files, calculate and change the look. Answers come from this computer.",
     "version": "0.0.1",
     "author": "Beonux",
     "icon": "auto_awesome",

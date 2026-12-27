@@ -109,7 +109,7 @@ def cmd_suggest(partial: str, as_json: bool) -> int:
     for m in matches:
         print(f"  {m['command']}  # {m['explanation']}")
     if llm_reply:
-        print(f"\n  [Local AI] {llm_reply}")
+        print(f"\n  [Beonux AI] {llm_reply}")
     return 0
 
 
@@ -202,36 +202,37 @@ def cmd_setup(args: argparse.Namespace) -> int:
                     h.update(chunk)
             digest = h.hexdigest()
         if digest == expected:
-            print(f"Verified existing model: {target}")
+            print("Beonux AI is already downloaded. Turning it on.")
             subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
             return 0
 
-    print(f"Downloading Qwen2.5-1.5B-Instruct (Q4_K_M) -> {target}...")
+    print("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
     h = hashlib.sha256()
-    with urllib.request.urlopen(url, timeout=60) as resp, part.open("wb") as out:
-        while True:
-            chunk = resp.read(1024 * 1024)
-            if not chunk:
-                break
-            out.write(chunk)
-            h.update(chunk)
+    try:
+        with urllib.request.urlopen(url, timeout=60) as resp, part.open("wb") as out:
+            while chunk := resp.read(1024 * 1024):
+                out.write(chunk)
+                h.update(chunk)
+    except OSError as error:
+        part.unlink(missing_ok=True)
+        raise SystemExit(f"Beonux AI could not be downloaded. Check your internet connection and free space, then try again.\nDetails: {error}") from None
 
     actual = h.hexdigest()
     if actual != expected:
         part.unlink(missing_ok=True)
-        raise SystemExit(f"SHA-256 mismatch: expected {expected}, got {actual}")
+        raise SystemExit(f"The download was damaged or changed, so nothing was kept. Try again.\nDetails: SHA-256 is {actual}, not {expected}")
 
     part.replace(target)
-    print(f"SHA-256 verified ({actual[:16]}...). Starting beonux-ai.service...")
+    print("The download is complete and correct. Turning on Beonux AI.")
     subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Beonux offline local AI assistant")
+    parser = argparse.ArgumentParser(description="Beonux AI: ask questions and get answers on this computer")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_ask = sub.add_parser("ask", help="Ask the offline Beonux assistant")
+    p_ask = sub.add_parser("ask", help="Ask Beonux a question")
     p_ask.add_argument("question", nargs="+")
     p_ask.add_argument("--json", action="store_true")
 
@@ -239,12 +240,12 @@ def main() -> int:
     p_sug.add_argument("partial", nargs="*", default=[])
     p_sug.add_argument("--json", action="store_true")
 
-    p_pol = sub.add_parser("policy", help="View or update AI read/write/exclusion permissions")
+    p_pol = sub.add_parser("policy", help="See or change what Beonux AI may do")
     p_pol.add_argument("--allow-read", choices=["true", "false"])
     p_pol.add_argument("--allow-write", choices=["true", "false"])
     p_pol.add_argument("--exclude", help="Add path or glob to excluded_paths")
 
-    p_set = sub.add_parser("setup", help="Download SHA-256 verified Qwen2.5-1.5B-Instruct GGUF and start beonux-ai.service")
+    p_set = sub.add_parser("setup", help="Download Beonux AI (1.12 GB) and turn it on")
     p_set.add_argument("--url", help="Override model download URL")
     p_set.add_argument("--sha256", help="Override expected SHA-256")
     p_set.add_argument("--force", action="store_true", help="Re-download even if default.gguf exists")
