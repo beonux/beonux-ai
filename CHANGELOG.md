@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [0.0.1] - Unreleased
 
 - Move the assistant here from beonux-settings and beonux-shell: `beonux-assist`, `beonux-ai.service`, the setup entry, the addresses for terminal tools and the BeonuxAI plugin. Nothing in them changed in the move.
-- Add tests that cover 99% of the command, a fuzz target for the permissions file, a benchmark and the package recipe.
+- Add tests that cover the whole command, a fuzz target for the permissions file, a benchmark and the package recipe.
 - Call the assistant Beonux, and Beonux AI where it could be confused with the system. Say what happened and what to do when a download fails.
 - Show the saved permissions on the settings page, which always showed the defaults.
 - Give the setup entry its own icon.
@@ -13,3 +13,4 @@ All notable changes to this project will be documented in this file.
 - Ask before the 1.12 GB download. Opening Set Up Beonux AI started it at once. `beonux-assist setup --yes` asks nothing.
 - Leave Read your files off until a person turns it on, and when the permissions file cannot be read. Only what a person chose is saved.
 - Follow standards v0.0.27. Diagrams say what they show, in light and dark, and a check keeps them so.
+- Measure every Python script, also the ones that a test starts, and cover each of their lines with a test. The old check counted three scripts.
