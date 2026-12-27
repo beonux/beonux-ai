@@ -244,6 +244,14 @@ class TestFiles(unittest.TestCase):
         self.assertIn("root.allowFileRead = saved.allow_file_read", page)
         self.assertIn("root.allowSettingsWrite = saved.allow_settings_write", page)
 
+    def test_text_sizes_come_from_the_theme(self) -> None:
+        """A number ignores the golden steps and the text size a person chose."""
+        for path in (ROOT / "shell/PLUGINS/BeonuxAI").glob("*.qml"):
+            page = path.read_text(encoding="utf-8")
+            self.assertNotRegex(page, r"font\.pixelSize: *\d")
+            if "Theme." in page:
+                self.assertIn("import qs.Common\n", page)
+
     def test_nothing_turns_it_on(self) -> None:
         """Off until the person says yes (D54): no preset and no package script."""
         presets = [str(path) for path in ROOT.glob("usr/lib/systemd/*-preset/*")]

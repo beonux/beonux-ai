@@ -2,11 +2,12 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
+import qs.Common
 import qs.Widgets
 
 Column {
     id: root
-    spacing: 12
+    spacing: Theme.spacingM
 
     property var pluginService: null
     property bool allowFileRead: true
@@ -32,7 +33,7 @@ Column {
 
     DLabel {
         text: "Beonux AI"
-        font.pixelSize: 16
+        font.pixelSize: Theme.fontSizeLarge
         font.bold: true
     }
 

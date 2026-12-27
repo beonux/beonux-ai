@@ -9,3 +9,4 @@ All notable changes to this project will be documented in this file.
 - Call the assistant Beonux, and Beonux AI where it could be confused with the system. Say what happened and what to do when a download fails.
 - Show the saved permissions on the settings page, which always showed the defaults.
 - Give the setup entry its own icon.
+- Take the size of the heading and the space between settings from the theme.
