@@ -10,3 +10,4 @@ All notable changes to this project will be documented in this file.
 - Show the saved permissions on the settings page, which always showed the defaults.
 - Give the setup entry its own icon.
 - Take the size of the heading and the space between settings from the theme.
+- Follow standards v0.0.27. Diagrams say what they show, in light and dark, and a check keeps them so.

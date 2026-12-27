@@ -6,6 +6,7 @@ DESTDIR ?=
 PLUGINS := $(DESTDIR)/usr/lib/beonux-shell/PLUGINS
 
 check:
+	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
 	@bash -n etc/profile.d/95-beonux-ai-env.sh
 	@python3 -m py_compile usr/bin/beonux-assist scripts/*.py fuzz/*.py
