@@ -8,3 +8,4 @@ All notable changes to this project will be documented in this file.
 - Add tests that cover 99% of the command, a fuzz target for the permissions file, a benchmark and the package recipe.
 - Call the assistant Beonux, and Beonux AI where it could be confused with the system. Say what happened and what to do when a download fails.
 - Show the saved permissions on the settings page, which always showed the defaults.
+- Give the setup entry its own icon.
