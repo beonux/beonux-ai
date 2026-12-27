@@ -1,0 +1,8 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [0.0.1] - Unreleased
+
+- Move the assistant here from beonux-settings and beonux-shell: `beonux-assist`, `beonux-ai.service`, the setup entry, the addresses for terminal tools and the BeonuxAI plugin. Nothing in them changed.
+- Add tests that cover 99% of the command, a fuzz target for the permissions file, a benchmark and the package recipe.

@@ -1,0 +1,228 @@
+"""The assistant answers without a model, keeps permissions, and installs only a model it can verify."""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "fuzz"))
+
+import fuzz_policy
+
+assist = fuzz_policy.assist
+SERVICE = ROOT / "usr/lib/systemd/user/beonux-ai.service"
+
+
+class TestAssist(unittest.TestCase):
+    """Each test has a home folder of its own, and a systemctl that only writes down what it was asked."""
+
+    def setUp(self) -> None:
+        """Make the home folder."""
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.home = Path(folder.name)
+        self.model = self.home / "data/beonux/models/default.gguf"
+        manager = self.home / "systemctl"
+        manager.write_text(
+            '#!/bin/sh\necho "$@" >> "$HOME/activation"\n', encoding="utf-8"
+        )
+        manager.chmod(0o755)
+        env = {
+            "HOME": str(self.home),
+            "XDG_CONFIG_HOME": str(self.home / "config"),
+            "XDG_DATA_HOME": str(self.home / "data"),
+            "PATH": f"{self.home}{os.pathsep}{os.environ['PATH']}",
+        }
+        patched = mock.patch.dict(os.environ, env)
+        patched.start()
+        self.addCleanup(patched.stop)
+        # A port where nothing answers, so that a model on this computer is never asked.
+        self.write_policy({"local_endpoint": "http://127.0.0.1:9/v1/chat/completions"})
+
+    def write_policy(self, policy: dict) -> None:
+        """Save a permissions file."""
+        path = self.home / "config/beonux/ai-policy.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(policy), encoding="utf-8")
+
+    def run_assist(self, *args: str) -> str:
+        """Run the command and return what it prints."""
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["beonux-assist", *args]),
+            contextlib.redirect_stdout(out),
+        ):
+            self.assertEqual(assist.main(), 0)
+        return out.getvalue()
+
+    def model_that_says(self, answer: bytes) -> list[dict]:
+        """Stand in for llama-server on this computer. Returns the list of questions it gets."""
+        asked: list[dict] = []
+
+        class Model(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                asked.append(
+                    json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                )
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(answer)
+
+            def log_message(self, *_args: object) -> None:
+                """Stay quiet."""
+
+        server = HTTPServer(("127.0.0.1", 0), Model)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        self.write_policy(
+            {
+                "local_endpoint": f"http://127.0.0.1:{server.server_port}/v1/chat/completions"
+            }
+        )
+        return asked
+
+    def test_answers_without_a_model(self) -> None:
+        """The built-in list answers, and a missing search tool is not an error."""
+        answer = json.loads(self.run_assist("ask", "verity", "--json"))
+        self.assertEqual(answer["source"], "offline-kb")
+        self.assertIn("dm-verity", answer["answer"])
+        self.assertEqual(answer["related"], [])
+        self.assertIn("ready", self.run_assist("ask", "something", "else"))
+
+    def test_uses_the_model_when_there_is_one(self) -> None:
+        """The model's own words come back, and only this computer is asked."""
+        asked = self.model_that_says(
+            b'{"choices": [{"message": {"content": " Hello. "}}]}'
+        )
+        answer = json.loads(self.run_assist("ask", "hi", "--json"))
+        self.assertEqual((answer["source"], answer["answer"]), ("local-llm", "Hello."))
+        self.assertEqual(asked[0]["messages"][1]["content"], "hi")
+        self.assertIn("[Local AI] Hello.", self.run_assist("suggest", "dis"))
+
+    def test_an_answer_it_cannot_read_is_no_answer(self) -> None:
+        """The built-in list steps in."""
+        self.model_that_says(b"not json")
+        self.assertEqual(
+            json.loads(self.run_assist("ask", "aur", "--json"))["source"], "offline-kb"
+        )
+
+    def test_shows_related_files_only_with_permission(self) -> None:
+        """The search tool is asked, unless reading files is off."""
+        tool = self.home / "beonux-search"
+        tool.write_text(
+            'print(\'{"results": [{"kind": "file", "title": "plan.md"}]}\')\n',
+            encoding="utf-8",
+        )
+        with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
+            self.assertIn("[file] plan.md", self.run_assist("ask", "verity"))
+            self.write_policy(
+                {"allow_file_read": False, "local_endpoint": "http://127.0.0.1:9/"}
+            )
+            self.assertNotIn("plan.md", self.run_assist("ask", "verity"))
+
+    def test_suggests_and_can_be_told_not_to(self) -> None:
+        """Suggestions stop when the person turns them off."""
+        found = json.loads(self.run_assist("suggest", "distrobox", "--json"))
+        self.assertTrue(
+            any("distrobox" in item["command"] for item in found["suggestions"])
+        )
+        self.assertIn("beonux-ctl status", self.run_assist("suggest", "zzzz"))
+        self.write_policy({"allow_command_suggest": False})
+        self.assertEqual(self.run_assist("suggest", "distrobox", "--json"), "")
+
+    def test_keeps_permissions(self) -> None:
+        """A choice is saved and read again."""
+        self.run_assist(
+            "policy",
+            "--allow-read",
+            "false",
+            "--allow-write",
+            "false",
+            "--exclude",
+            "~/Private",
+        )
+        policy = json.loads(self.run_assist("policy"))
+        self.assertFalse(policy["allow_file_read"])
+        self.assertFalse(policy["allow_settings_write"])
+        self.assertIn("~/Private", policy["excluded_paths"])
+        self.assertIn("~/.ssh", policy["excluded_paths"])
+
+    def test_installs_only_the_expected_model(self) -> None:
+        """A changed file is refused, leaves nothing behind and starts nothing."""
+        sample = self.home / "sample.gguf"
+        sample.write_bytes(b"GGUF-test")
+        setup = ("setup", "--url", sample.as_uri(), "--sha256")
+        with self.assertRaisesRegex(SystemExit, "SHA-256 mismatch"):
+            self.run_assist(*setup, "0" * 64)
+        self.assertEqual(list(self.model.parent.iterdir()), [])
+        self.assertFalse((self.home / "activation").exists())
+
+        digest = hashlib.sha256(sample.read_bytes()).hexdigest()
+        self.assertIn("verified", self.run_assist(*setup, digest))
+        self.assertEqual(self.model.read_bytes(), b"GGUF-test")
+        self.assertEqual(
+            (self.home / "activation").read_text(encoding="utf-8"),
+            "--user enable --now beonux-ai.service\n",
+        )
+
+        sample.unlink()
+        self.assertIn("Verified existing model", self.run_assist(*setup, digest))
+
+    def test_reads_a_large_model_in_parts(self) -> None:
+        """The real model is 1.12 GB, so it is never read at once."""
+        self.model.parent.mkdir(parents=True)
+        self.model.write_bytes(b"0" * 10_000_001)
+        digest = hashlib.sha256(self.model.read_bytes()).hexdigest()
+        self.assertIn(
+            "Verified existing model", self.run_assist("setup", "--sha256", digest)
+        )
+
+    def test_any_permissions_file_gives_every_permission_a_value(self) -> None:
+        """Replay the seeds of the fuzzer."""
+        seeds = sorted((ROOT / "fuzz/corpus/policy").iterdir())
+        self.assertGreater(len(seeds), 3)
+        for seed in seeds:
+            fuzz_policy.check(seed.read_bytes())
+
+
+class TestFiles(unittest.TestCase):
+    """What the package may and may not do."""
+
+    def test_service_stays_on_this_computer(self) -> None:
+        """One address, the local one, and nothing without a model."""
+        text = SERVICE.read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"--host (\S+)", text), ["127.0.0.1"])
+        self.assertIn(
+            "ConditionPathExists=%h/.local/share/beonux/models/default.gguf", text
+        )
+
+    def test_nothing_turns_it_on(self) -> None:
+        """Off until the person says yes (D54): no preset and no package script."""
+        presets = [str(path) for path in ROOT.glob("usr/lib/systemd/*-preset/*")]
+        scripts = [str(path) for path in ROOT.glob("*.install")]
+        self.assertEqual(presets + scripts, [])
+
+    def test_actions_are_pinned(self) -> None:
+        """Each action names a full commit."""
+        for path in (ROOT / ".github/workflows").glob("*.yml"):
+            for action in re.findall(
+                r"uses:\s+(\S+)", path.read_text(encoding="utf-8")
+            ):
+                self.assertRegex(action, r"@[0-9a-f]{40}$", path.name)
+
+
+if __name__ == "__main__":
+    unittest.main()
