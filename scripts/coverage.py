@@ -12,8 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "usr/bin/beonux-assist"
-# The last line, which starts the command, runs only when the file is started by itself.
-FLOOR = 99.0
+FLOOR = 100.0
 
 
 def lines_of(code: types.CodeType) -> set[int]:

@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import runpy
 import sys
 import tempfile
 import threading
@@ -137,6 +138,36 @@ class TestAssist(unittest.TestCase):
                 )
                 shown = "[file] plan.md" in self.run_assist("ask", "verity")
                 self.assertEqual(shown, allowed is True)
+
+    def test_starts_as_a_program(self) -> None:
+        """Started by itself, the file answers and ends without an error."""
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["beonux-assist", "policy"]),
+            contextlib.redirect_stdout(out),
+            self.assertRaises(SystemExit) as end,
+        ):
+            runpy.run_path(assist.__file__, run_name="__main__")
+        self.assertEqual(end.exception.code, 0)
+        self.assertIn("allow_file_read", json.loads(out.getvalue()))
+
+    def test_a_broken_search_tool_does_not_break_the_answer(self) -> None:
+        """The answer comes without files when the search tool fails."""
+        (self.home / "beonux-search").write_text(
+            "raise SystemExit(3)\n", encoding="utf-8"
+        )
+        self.write_policy(
+            {"allow_file_read": True, "local_endpoint": "http://127.0.0.1:9/"}
+        )
+        with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
+            shown = json.loads(self.run_assist("ask", "verity", "--json"))
+        self.assertTrue(shown["answer"])
+        self.assertNotIn("plan.md", json.dumps(shown))
+
+    def test_no_permissions_file_allows_nothing(self) -> None:
+        """A new account has no file yet."""
+        assist.policy_path().unlink()
+        self.assertFalse(json.loads(self.run_assist("policy"))["allow_file_read"])
 
     def test_saves_only_what_a_person_chose(self) -> None:
         """Search reads the same file: a permission nobody touched is not written."""

@@ -277,9 +277,7 @@ def main() -> int:
         return cmd_suggest(" ".join(args.partial), args.json)
     if args.cmd == "policy":
         return cmd_policy(args)
-    if args.cmd == "setup":
-        return cmd_setup(args)
-    return 0
+    return cmd_setup(args)
 
 
 if __name__ == "__main__":
