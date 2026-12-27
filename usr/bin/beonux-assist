@@ -43,24 +43,28 @@ def policy_path() -> Path:
     return cfg / "beonux" / "ai-policy.json"
 
 
+def saved_policy() -> dict | None:
+    """What a person has chosen, and nothing else. None when the file cannot be read."""
+    try:
+        saved = json.loads(policy_path().read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError, RecursionError):
+        return None
+    return saved if isinstance(saved, dict) else None
+
+
 def load_policy() -> dict:
-    p = policy_path()
+    """Every permission. Nothing is allowed to read files before a person says so."""
     defaults = {
         "offline_only": True,
-        "allow_file_read": True,
+        "allow_file_read": False,
         "allow_settings_write": False,
         "allow_command_suggest": True,
         "local_endpoint": "http://127.0.0.1:11434/v1/chat/completions",
         "excluded_paths": ["~/.ssh", "~/.gnupg"],
     }
-    if p.exists():
-        try:
-            loaded = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                defaults.update(loaded)
-        except Exception:
-            pass
-    return defaults
+    return defaults | (saved_policy() or {})
 
 
 def query_local_llm(prompt: str, system: str, endpoint: str) -> str | None:
@@ -137,7 +141,7 @@ def cmd_ask(question: str, as_json: bool) -> int:
 
     # Optionally include local search hits if file reading is permitted in Settings
     files = []
-    if policy.get("allow_file_read", True):
+    if policy["allow_file_read"] is True:
         try:
             search_bin = Path(__file__).with_name("beonux-search")
             out = subprocess.check_output(
@@ -162,25 +166,36 @@ def cmd_ask(question: str, as_json: bool) -> int:
 
 def cmd_policy(args: argparse.Namespace) -> int:
     p = policy_path()
-    policy = load_policy()
-    changed = False
+    change: dict = {}
     if args.allow_read is not None:
-        policy["allow_file_read"] = args.allow_read == "true"
-        changed = True
+        change["allow_file_read"] = args.allow_read == "true"
     if args.allow_write is not None:
-        policy["allow_settings_write"] = args.allow_write == "true"
-        changed = True
+        change["allow_settings_write"] = args.allow_write == "true"
     if args.exclude:
-        excl = list(policy.get("excluded_paths", []))
+        excl = list(load_policy()["excluded_paths"])
         if args.exclude not in excl:
             excl.append(args.exclude)
-        policy["excluded_paths"] = excl
-        changed = True
-    if changed:
+        change["excluded_paths"] = excl
+    if change:
+        saved = saved_policy()
+        if saved is None:
+            # It may have said no to something, so it is kept, and files stay closed.
+            p.replace(p.with_name(p.name + ".unreadable"))
+            saved = {"allow_file_read": False}
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps(policy, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(policy, indent=2))
+        p.write_text(json.dumps(saved | change, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(load_policy(), indent=2))
     return 0
+
+
+def agrees() -> bool:
+    """Ask before the download. No answer means no."""
+    print("Beonux AI works on this computer, without the internet.")
+    print("To set it up, 1.12 GB are downloaded once from huggingface.co.")
+    try:
+        return input("Download it now? [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:
+        return False
 
 
 def cmd_setup(args: argparse.Namespace) -> int:
@@ -205,6 +220,10 @@ def cmd_setup(args: argparse.Namespace) -> int:
             print("Beonux AI is already downloaded. Turning it on.")
             subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
             return 0
+
+    if not (args.yes or agrees()):
+        print("Nothing was downloaded. You can set up Beonux AI at any time.")
+        return 0
 
     print("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
     h = hashlib.sha256()
@@ -248,6 +267,7 @@ def main() -> int:
     p_set = sub.add_parser("setup", help="Download Beonux AI (1.12 GB) and turn it on")
     p_set.add_argument("--url", help="Override model download URL")
     p_set.add_argument("--sha256", help="Override expected SHA-256")
+    p_set.add_argument("--yes", action="store_true", help="Download without asking")
     p_set.add_argument("--force", action="store_true", help="Re-download even if default.gguf exists")
 
     args = parser.parse_args()

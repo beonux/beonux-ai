@@ -82,7 +82,7 @@ Ask something the built-in list knows. This needs no model:
 python3 usr/bin/beonux-assist ask "verity"
 ```
 
-On Beonux, this downloads the model, checks it and turns the assistant on:
+On Beonux, this asks first, then downloads the model (1.12 GB), checks it and turns the assistant on:
 
 ```sh
 beonux-assist setup

@@ -10,4 +10,6 @@ All notable changes to this project will be documented in this file.
 - Show the saved permissions on the settings page, which always showed the defaults.
 - Give the setup entry its own icon.
 - Take the size of the heading and the space between settings from the theme.
+- Ask before the 1.12 GB download. Opening Set Up Beonux AI started it at once. `beonux-assist setup --yes` asks nothing.
+- Leave Read your files off until a person turns it on, and when the permissions file cannot be read. Only what a person chose is saved.
 - Follow standards v0.0.27. Diagrams say what they show, in light and dark, and a check keeps them so.
