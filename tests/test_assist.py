@@ -13,6 +13,7 @@ import socketserver
 import sys
 import tempfile
 import threading
+import types
 import unittest
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -122,10 +123,13 @@ class TestAssist(unittest.TestCase):
         """A model that never gets ready is given up after the time a person has."""
         hello = b'{"choices": [{"message": {"content": "Hello."}}]}'
         asked = self.model_that_says(hello, loading=float("inf"))
-        with mock.patch.multiple(assist, LONG=0.05, PAUSE=0.01):
+        passed = [0.0]
+        clock = types.SimpleNamespace(
+            monotonic=lambda: passed[0], sleep=lambda pause: passed.__setitem__(0, passed[0] + pause)
+        )
+        with mock.patch.multiple(assist, LONG=20, PAUSE=10, time=clock):
             answer = json.loads(self.run_assist("ask", "hi", "--json"))
-        self.assertEqual(answer["source"], "offline-kb")
-        self.assertGreater(len(asked), 1)
+        self.assertEqual((answer["source"], len(asked)), ("offline-kb", 2))
 
     def test_no_address_is_taken_from_the_permissions(self) -> None:
         """An old file, or one that somebody changed, cannot send a question away."""
