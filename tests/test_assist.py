@@ -68,8 +68,8 @@ class TestAssist(unittest.TestCase):
             self.assertEqual(assist.main(), 0)
         return out.getvalue()
 
-    def model_that_says(self, answer: bytes) -> list[dict]:
-        """Stand in for llama-server on this computer. Returns the list of questions it gets."""
+    def model_that_says(self, answer: bytes, loading: float = 0) -> list[dict]:
+        """Stand in for llama-server on this computer, which first refuses `loading` questions. Returns those it gets."""
         asked: list[dict] = []
 
         class Model(BaseHTTPRequestHandler):
@@ -77,7 +77,7 @@ class TestAssist(unittest.TestCase):
                 asked.append(
                     json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 )
-                self.send_response(200)
+                self.send_response(503 if len(asked) <= loading else 200)
                 self.end_headers()
                 self.wfile.write(answer)
 
@@ -109,6 +109,23 @@ class TestAssist(unittest.TestCase):
         self.assertEqual((answer["source"], answer["answer"]), ("local-llm", "Hello."))
         self.assertEqual(asked[0]["messages"][1]["content"], "hi")
         self.assertIn("[Beonux AI] Hello.", self.run_assist("suggest", "dis"))
+
+    def test_waits_while_the_model_is_read_into_memory(self) -> None:
+        """Right after a sign-in the model is there but not ready, and the question is asked again."""
+        hello = b'{"choices": [{"message": {"content": "Hello."}}]}'
+        asked = self.model_that_says(hello, loading=2)
+        with mock.patch.object(assist, "PAUSE", 0.01):
+            answer = json.loads(self.run_assist("ask", "hi", "--json"))
+        self.assertEqual((answer["source"], len(asked)), ("local-llm", 3))
+
+    def test_does_not_wait_for_ever(self) -> None:
+        """A model that never gets ready is given up after the time a person has."""
+        hello = b'{"choices": [{"message": {"content": "Hello."}}]}'
+        asked = self.model_that_says(hello, loading=float("inf"))
+        with mock.patch.multiple(assist, LONG=0.05, PAUSE=0.01):
+            answer = json.loads(self.run_assist("ask", "hi", "--json"))
+        self.assertEqual(answer["source"], "offline-kb")
+        self.assertGreater(len(asked), 1)
 
     def test_no_address_is_taken_from_the_permissions(self) -> None:
         """An old file, or one that somebody changed, cannot send a question away."""

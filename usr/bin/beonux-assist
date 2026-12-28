@@ -10,6 +10,7 @@ import json
 import os
 import socket
 import subprocess
+import time
 import urllib.request
 from pathlib import Path
 
@@ -18,6 +19,8 @@ MODEL_SHA256 = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e
 
 # Seconds to wait for the model: a person at the prompt waits less than one who asked something.
 SOON, LONG = 2.5, 60
+# The model says this while it is read into memory, some seconds after each sign-in. PAUSE is the time to the next try.
+LOADING, PAUSE = 503, 0.5
 
 SUGGESTIONS = [
     ("beonux-ctl status", "Show OS version, active A/B slot, dm-verity, and security posture"),
@@ -85,19 +88,38 @@ class ModelConnection(http.client.HTTPConnection):
         self.sock.connect(str(model_socket()))
 
 
+def send(question: str, patience: float) -> tuple[int, bytes]:
+    """What the model says to this question, and how it went. Nothing, and 0, when it is not there."""
+    line = ModelConnection("localhost", timeout=patience)
+    try:
+        line.request("POST", "/v1/chat/completions", question, {"Content-Type": "application/json"})
+        answer = line.getresponse()
+        return answer.status, answer.read()
+    except (OSError, http.client.HTTPException):
+        return 0, b""
+    finally:
+        line.close()
+
+
+def words(answer: bytes) -> str | None:
+    """The words in what the model sent, or nothing when it cannot be read."""
+    try:
+        return json.loads(answer)["choices"][0]["message"]["content"].strip()
+    except (ValueError, LookupError, TypeError, AttributeError):
+        return None
+
+
 def ask_model(prompt: str, system: str, patience: float) -> str | None:
     """The answer of the model, or nothing when it is not there or takes too long."""
     messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
     question = json.dumps({"messages": messages, "temperature": 0.2, "max_tokens": 220})
-    line = ModelConnection("localhost", timeout=patience)
-    try:
-        line.request("POST", "/v1/chat/completions", question, {"Content-Type": "application/json"})
-        answer = json.loads(line.getresponse().read())
-        return answer["choices"][0]["message"]["content"].strip()
-    except (OSError, http.client.HTTPException, ValueError, LookupError, TypeError, AttributeError):
-        return None
-    finally:
-        line.close()
+    end = time.monotonic() + patience
+    while (left := end - time.monotonic()) > 0:
+        status, answer = send(question, left)
+        if status != LOADING:
+            return words(answer)
+        time.sleep(PAUSE)
+    return None
 
 
 def cmd_suggest(partial: str, as_json: bool) -> int:
