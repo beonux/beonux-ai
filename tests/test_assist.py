@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import runpy
 import sys
 import tempfile
 import threading
@@ -120,18 +121,73 @@ class TestAssist(unittest.TestCase):
         )
 
     def test_shows_related_files_only_with_permission(self) -> None:
-        """The search tool is asked, unless reading files is off."""
+        """The search tool is asked only after a person allowed it."""
         tool = self.home / "beonux-search"
         tool.write_text(
             'print(\'{"results": [{"kind": "file", "title": "plan.md"}]}\')\n',
             encoding="utf-8",
         )
         with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
-            self.assertIn("[file] plan.md", self.run_assist("ask", "verity"))
-            self.write_policy(
-                {"allow_file_read": False, "local_endpoint": "http://127.0.0.1:9/"}
-            )
             self.assertNotIn("plan.md", self.run_assist("ask", "verity"))
+            for allowed in (True, False, "false"):
+                self.write_policy(
+                    {
+                        "allow_file_read": allowed,
+                        "local_endpoint": "http://127.0.0.1:9/",
+                    }
+                )
+                shown = "[file] plan.md" in self.run_assist("ask", "verity")
+                self.assertEqual(shown, allowed is True)
+
+    def test_starts_as_a_program(self) -> None:
+        """Started by itself, the file answers and ends without an error."""
+        out = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["beonux-assist", "policy"]),
+            contextlib.redirect_stdout(out),
+            self.assertRaises(SystemExit) as end,
+        ):
+            runpy.run_path(assist.__file__, run_name="__main__")
+        self.assertEqual(end.exception.code, 0)
+        self.assertIn("allow_file_read", json.loads(out.getvalue()))
+
+    def test_a_broken_search_tool_does_not_break_the_answer(self) -> None:
+        """The answer comes without files when the search tool fails."""
+        (self.home / "beonux-search").write_text(
+            "raise SystemExit(3)\n", encoding="utf-8"
+        )
+        self.write_policy(
+            {"allow_file_read": True, "local_endpoint": "http://127.0.0.1:9/"}
+        )
+        with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
+            shown = json.loads(self.run_assist("ask", "verity", "--json"))
+        self.assertTrue(shown["answer"])
+        self.assertNotIn("plan.md", json.dumps(shown))
+
+    def test_no_permissions_file_allows_nothing(self) -> None:
+        """A new account has no file yet."""
+        assist.policy_path().unlink()
+        self.assertFalse(json.loads(self.run_assist("policy"))["allow_file_read"])
+
+    def test_saves_only_what_a_person_chose(self) -> None:
+        """Search reads the same file: a permission nobody touched is not written."""
+        self.run_assist("policy", "--exclude", "~/Private")
+        saved = json.loads(assist.policy_path().read_text(encoding="utf-8"))
+        self.assertIn("~/Private", saved["excluded_paths"])
+        self.assertNotIn("allow_file_read", saved)
+
+    def test_an_unreadable_permissions_file_allows_nothing(self) -> None:
+        """It may have said no. It is kept, and files stay closed."""
+        path = assist.policy_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"allow_file_read": true,}', encoding="utf-8")
+        self.assertFalse(json.loads(self.run_assist("policy"))["allow_file_read"])
+        self.run_assist("policy", "--allow-write", "true")
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            saved, {"allow_file_read": False, "allow_settings_write": True}
+        )
+        self.assertTrue(path.with_name("ai-policy.json.unreadable").is_file())
 
     def test_suggests_and_can_be_told_not_to(self) -> None:
         """Suggestions stop when the person turns them off."""
@@ -164,7 +220,7 @@ class TestAssist(unittest.TestCase):
         """A changed file is refused, leaves nothing behind and starts nothing."""
         sample = self.home / "sample.gguf"
         sample.write_bytes(b"GGUF-test")
-        setup = ("setup", "--url", sample.as_uri(), "--sha256")
+        setup = ("setup", "--yes", "--url", sample.as_uri(), "--sha256")
         with self.assertRaisesRegex(SystemExit, "damaged or changed"):
             self.run_assist(*setup, "0" * 64)
         self.assertEqual(list(self.model.parent.iterdir()), [])
@@ -181,11 +237,28 @@ class TestAssist(unittest.TestCase):
         sample.unlink()
         self.assertIn("already downloaded", self.run_assist(*setup, digest))
 
+    def test_downloads_only_after_a_yes(self) -> None:
+        """Opening the app is no yes, and neither is silence."""
+        sample = self.home / "sample.gguf"
+        sample.write_bytes(b"GGUF-test")
+        digest = hashlib.sha256(sample.read_bytes()).hexdigest()
+        setup = ("setup", "--url", sample.as_uri(), "--sha256", digest)
+        for answer in ("\n", "n\n", "what\n", ""):
+            with mock.patch.object(sys, "stdin", io.StringIO(answer)):
+                shown = self.run_assist(*setup)
+            self.assertIn("1.12 GB", shown)
+            self.assertIn("Nothing was downloaded", shown)
+            self.assertFalse(self.model.exists())
+            self.assertFalse((self.home / "activation").exists())
+        with mock.patch.object(sys, "stdin", io.StringIO("Yes\n")):
+            self.assertIn("complete and correct", self.run_assist(*setup))
+        self.assertTrue(self.model.exists())
+
     def test_says_so_when_the_download_cannot_start(self) -> None:
         """Without a connection, people read what to do and not a Python error."""
         missing = (self.home / "missing.gguf").as_uri()
         with self.assertRaisesRegex(SystemExit, "Check your internet connection"):
-            self.run_assist("setup", "--url", missing)
+            self.run_assist("setup", "--yes", "--url", missing)
         self.assertEqual(list(self.model.parent.iterdir()), [])
 
     def test_reads_a_large_model_in_parts(self) -> None:
