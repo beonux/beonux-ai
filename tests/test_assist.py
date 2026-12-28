@@ -176,6 +176,43 @@ class TestAssist(unittest.TestCase):
             self.assertEqual(self.run_assist("ask", question), "Tap it.\n")
         self.assertIn("do not know", asked[0]["messages"][0]["content"])
 
+    def test_knows_what_people_ask(self) -> None:
+        """Questions of a person at a real image, which got "I do not know"."""
+        self.with_shortcuts()
+        privacy, sound, bright = "Beonux sends its makers nothing", "volume", "slider for brightness"
+        for question, answer in (
+            ("my screen is too bright", bright),
+            ("the sound is gone", sound),
+            ("make it louder", sound),
+            ("where are my downloads", "open Files"),
+            ("downloads folder", "open Files"),
+            ("where do I find my files", "open Files"),
+            ("I want it to stop at night, less blue", "Night light"),
+            ("add a second person", "System Settings, Users"),
+            ("open the calendar", "Click the clock"),
+            ("set an alarm", "no alarm or timer yet"),
+            ("install firefox", "Bazaar"),
+            ("my wifi does not work", "System Settings, Wi-Fi"),
+            ("switch between windows", "to see all windows"),
+            ("language to french", "System Settings, General"),
+            ("does beonux show ads", "no advertising of its own"),
+            ("who can read what I type here", privacy),
+            ("do you send my questions to the internet", privacy),
+            ("le son ne marche plus", "curseur du volume"),
+            ("où sont mes téléchargements", "ouvrir Fichiers"),
+            ("y a-t-il de la publicité", "aucune publicité"),
+            ("baisser la luminosité", "curseur de luminosité"),
+            ("imprimer une page", "Paramètres système, Imprimantes"),
+            ("passer en mode sombre", "Paramètres système, Apparence"),
+            ("qui peut lire ce que j'écris ici", "n’envoie rien"),
+        ):
+            with self.subTest(question=question):
+                known = assist.from_the_sheet(question)
+                self.assertIsNotNone(known)
+                self.assertIn(answer, known[0])
+        for question in ("write an email to my boss", "17 times 23", "how do you say hello in french", "écris un poème"):
+            self.assertIsNone(assist.from_the_sheet(question), question)
+
     def test_no_model_promises_what_happens_with_data(self) -> None:
         """It said that nothing is sent. The weather, the time and new versions are asked for."""
         asked = self.model_that_says(b'{"choices": [{"message": {"content": "Nothing is sent."}}]}')

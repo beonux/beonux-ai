@@ -9,9 +9,7 @@
     "open program",
     "start program",
     "open launcher",
-    "run app",
-    "open file",
-    "find file"
+    "run app"
    ],
    "fr": [
     "ouvrir app",
@@ -20,9 +18,7 @@
     "trouver app",
     "ouvrir programme",
     "lancer programme",
-    "ouvrir lanceur",
-    "ouvrir fichier",
-    "trouver fichier"
+    "ouvrir lanceur"
    ]
   },
   "keys": [
@@ -86,7 +82,13 @@
     "remove app",
     "uninstall app",
     "delete app",
-    "get rid app"
+    "get rid app",
+    "install firefox",
+    "install spotify",
+    "install vlc",
+    "install libreoffice",
+    "install gimp",
+    "install steam"
    ],
    "fr": [
     "installer app",
@@ -98,7 +100,13 @@
     "supprimer app",
     "desinstaller app",
     "desinstaller programme",
-    "debarrasser app"
+    "debarrasser app",
+    "installer firefox",
+    "installer spotify",
+    "installer vlc",
+    "installer libreoffice",
+    "installer gimp",
+    "installer steam"
    ]
   },
   "en": "Open Bazaar from the dock or the launcher. Search for the app there to install or remove it.",
@@ -165,7 +173,8 @@
     "switch app",
     "change window",
     "overview",
-    "find window"
+    "find window",
+    "switch windows"
    ],
    "fr": [
     "voir toutes fenetres",
@@ -173,7 +182,8 @@
     "changer fenetre",
     "changer app",
     "vue ensemble",
-    "trouver fenetre"
+    "trouver fenetre",
+    "passer fenetre"
    ]
   },
   "keys": [
@@ -413,20 +423,32 @@
     "open files",
     "see files",
     "file manager",
-    "my files"
+    "my files",
+    "open file",
+    "find file",
+    "find my files",
+    "downloads",
+    "downloads folder",
+    "documents folder",
+    "where file"
    ],
    "fr": [
     "ouvrir fichiers",
     "voir fichiers",
     "gestionnaire fichiers",
-    "mes fichiers"
+    "mes fichiers",
+    "ouvrir fichier",
+    "trouver fichier",
+    "telechargements",
+    "dossier telechargements",
+    "dossier documents"
    ]
   },
   "keys": [
    "Files"
   ],
-  "en": "Press {0} to open Files.",
-  "fr": "Appuyez sur {0} pour ouvrir Fichiers."
+  "en": "Press {0} to open Files. Downloads, documents and pictures have a folder each at its left. The launcher finds files too, once System Settings, Beonux AI, lets it read them.",
+  "fr": "Appuyez sur {0} pour ouvrir Fichiers. Les téléchargements, les documents et les images ont chacun leur dossier à gauche. Le lanceur trouve aussi les fichiers, une fois autorisé à les lire dans Paramètres système, Beonux AI."
  },
  {
   "when": {
@@ -492,7 +514,9 @@
     "wifi",
     "wireless",
     "connect internet",
-    "internet"
+    "internet",
+    "wifi not work",
+    "no internet"
    ],
    "fr": [
     "connecter wifi",
@@ -501,7 +525,9 @@
     "wifi",
     "connecter internet",
     "internet",
-    "sans fil"
+    "sans fil",
+    "wifi marche",
+    "pas internet"
    ]
   },
   "en": "Open System Settings, Wi-Fi. Choose the network there and type its password.",
@@ -549,13 +575,17 @@
     "print",
     "add printer",
     "printer",
-    "printers"
+    "printers",
+    "print page",
+    "print document"
    ],
    "fr": [
     "imprimer",
     "ajouter imprimante",
     "imprimante",
-    "imprimantes"
+    "imprimantes",
+    "imprimer page",
+    "imprimer document"
    ]
   },
   "en": "Open System Settings, Printers. Printers that are switched on are found while that page is open. Apps then print with their own Print command.",
@@ -579,7 +609,8 @@
     "theme",
     "taille texte",
     "texte plus grand",
-    "texte grand"
+    "texte grand",
+    "passer mode sombre"
    ]
   },
   "en": "Open System Settings, Appearance. Light or dark, colours and the size of text are there.",
@@ -611,7 +642,13 @@
     "change microphone",
     "microphone",
     "speaker",
-    "speakers"
+    "speakers",
+    "louder",
+    "quieter",
+    "mute",
+    "sound gone",
+    "sound not work",
+    "hear nothing"
    ],
    "fr": [
     "volume",
@@ -620,11 +657,16 @@
     "microphone",
     "micro",
     "haut-parleur",
-    "haut parleurs"
+    "haut parleurs",
+    "plus fort",
+    "moins fort",
+    "couper son",
+    "entends rien",
+    "son marche"
    ]
   },
-  "en": "Open System Settings, Sound. The volume, the speakers and the microphone are there.",
-  "fr": "Ouvrez Paramètres système, Son. Le volume, les haut-parleurs et le microphone s’y trouvent."
+  "en": "Open the panel left of the clock in the top bar and move the slider for the volume. System Settings, Sound, chooses the speakers and the microphone: look there if you hear nothing.",
+  "fr": "Ouvrez le panneau à gauche de l’horloge dans la barre du haut et déplacez le curseur du volume. Paramètres système, Son, choisit les haut-parleurs et le microphone : regardez-y si vous n’entendez rien."
  },
  {
   "when": {
@@ -637,8 +679,6 @@
     "monitor",
     "screen resolution",
     "resolution",
-    "brightness",
-    "night light",
     "scale screen"
    ],
    "fr": [
@@ -648,13 +688,11 @@
     "ecran externe",
     "resolution ecran",
     "resolution",
-    "luminosite",
-    "lumiere nocturne",
     "echelle ecran"
    ]
   },
-  "en": "Open System Settings, Displays. Size, sharpness, arrangement and night light are there.",
-  "fr": "Ouvrez Paramètres système, Écrans. La taille, la netteté, la disposition et la lumière nocturne s’y trouvent."
+  "en": "Open System Settings, Displays. Size, sharpness and arrangement are there.",
+  "fr": "Ouvrez Paramètres système, Écrans. La taille, la netteté et la disposition s’y trouvent."
  },
  {
   "when": {
@@ -701,14 +739,18 @@
     "language",
     "time zone",
     "timezone",
-    "region"
+    "region",
+    "language french",
+    "language english"
    ],
    "fr": [
     "changer langue",
     "langue systeme",
     "langue",
     "fuseau horaire",
-    "region"
+    "region",
+    "langue francais",
+    "langue anglais"
    ]
   },
   "en": "Open System Settings, General. The language and the time zone are there.",
@@ -723,7 +765,10 @@
     "new account",
     "user account",
     "change password",
-    "change my password"
+    "change my password",
+    "second person",
+    "another person",
+    "second user"
    ],
    "fr": [
     "ajouter utilisateur",
@@ -732,7 +777,9 @@
     "nouveau compte",
     "compte utilisateur",
     "changer mot passe",
-    "modifier mot passe"
+    "modifier mot passe",
+    "deuxieme personne",
+    "autre personne"
    ]
   },
   "en": "Open System Settings, Users. People, their pictures and their passwords are there.",
@@ -915,7 +962,13 @@
     "track me",
     "tracking",
     "spy",
-    "spying"
+    "spying",
+    "who can read",
+    "who can see",
+    "who reads",
+    "who sees",
+    "send questions",
+    "my questions"
    ],
    "fr": [
     "envoyer donnees",
@@ -928,10 +981,116 @@
     "confidentialite",
     "pister",
     "espionner",
-    "espionne"
+    "espionne",
+    "qui peut lire",
+    "qui peut voir",
+    "envoyer questions",
+    "envoie questions",
+    "mes questions"
    ]
   },
   "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, open-meteo.com for the weather, GitHub for a new version of Beonux, Flathub for apps, and ip-api.com for your place if you turn automatic location on. Each of them sees your internet address. What you ask me stays on this computer. Apps and websites have rules of their own.",
   "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, open-meteo.com pour la météo, GitHub pour une nouvelle version de Beonux, Flathub pour les apps, et ip-api.com pour votre position si vous activez la localisation automatique. Chacun voit votre adresse Internet. Ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles."
+ },
+ {
+  "when": {
+   "en": [
+    "brightness",
+    "screen bright",
+    "screen too bright",
+    "screen dark",
+    "screen too dark",
+    "screen brighter",
+    "screen dim",
+    "dim screen"
+   ],
+   "fr": [
+    "luminosite",
+    "baisser luminosite",
+    "ecran lumineux",
+    "ecran trop lumineux",
+    "ecran sombre",
+    "ecran trop sombre"
+   ]
+  },
+  "en": "Open the panel left of the clock in the top bar and move the slider for brightness. The brightness keys of a laptop do the same. The slider needs a screen whose brightness the computer can set.",
+  "fr": "Ouvrez le panneau à gauche de l’horloge dans la barre du haut et déplacez le curseur de luminosité. Les touches de luminosité d’un portable font la même chose. Le curseur demande un écran dont l’ordinateur peut régler la luminosité."
+ },
+ {
+  "when": {
+   "en": [
+    "night light",
+    "less blue",
+    "less blue night",
+    "blue light",
+    "warm colours",
+    "warm colors"
+   ],
+   "fr": [
+    "lumiere nocturne",
+    "lumiere bleue",
+    "moins bleu",
+    "couleurs chaudes",
+    "eclairage nocturne"
+   ]
+  },
+  "en": "Open System Settings, Displays, and turn on Night light. It makes the colours warmer in the evening.",
+  "fr": "Ouvrez Paramètres système, Écrans, et activez l’éclairage nocturne. Il rend les couleurs plus chaudes le soir."
+ },
+ {
+  "always": true,
+  "when": {
+   "en": [
+    "ads",
+    "adverts",
+    "advert",
+    "advertising",
+    "advertisement",
+    "advertisements"
+   ],
+   "fr": [
+    "publicite",
+    "publicites",
+    "annonces"
+   ]
+  },
+  "en": "Beonux has no advertising of its own. Apps and websites that you open can have some.",
+  "fr": "Beonux n’a aucune publicité à lui. Les apps et les sites web que vous ouvrez peuvent en avoir."
+ },
+ {
+  "when": {
+   "en": [
+    "calendar",
+    "open calendar",
+    "date"
+   ],
+   "fr": [
+    "calendrier",
+    "ouvrir calendrier",
+    "date",
+    "agenda"
+   ]
+  },
+  "en": "Click the clock in the top bar. The calendar opens under it.",
+  "fr": "Cliquez sur l’horloge dans la barre du haut. Le calendrier s’ouvre dessous."
+ },
+ {
+  "when": {
+   "en": [
+    "alarm",
+    "set alarm",
+    "timer",
+    "set timer"
+   ],
+   "fr": [
+    "alarme",
+    "mettre alarme",
+    "reveil",
+    "minuteur",
+    "mettre reveil"
+   ]
+  },
+  "en": "Beonux has no alarm or timer yet. Bazaar has clock apps that do.",
+  "fr": "Beonux n’a pas encore d’alarme ni de minuteur. Bazaar propose des apps d’horloge qui en ont."
  }
 ]

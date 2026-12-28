@@ -51,9 +51,10 @@ SHARE = Path(__file__).resolve().parents[1] / "share/beonux"
 # Words that say nothing about what is asked.
 FILLER = set(
     "a about an and at beonux by can computer could d do does for go have how i in is it laptop ll m make me my now of on or "
-    "os pc please s should system t the there this to turn use using want way what when where which with would you your "
+    "not open os pc please s should some system t the there this to too turn use using want way what when where which with "
+    "work working works would you your "
     "au aux avec c ce ces cet cette comment d dans de des du en est et faire fait il j je l la le les m ma mes moi mon "
-    "n ne on ou ordinateur par pas peut peux pour puis qu que quel quelle qui quoi s sa se ses sont sur systeme t un une "
+    "fonctionne fonctionnent marche marchent n ne on ou ordinateur par pas plus peut peux pour puis qu que quel quelle qui quoi s sa se ses sont sur systeme t un une "
     "va veux voudrais vous y".split()
 )
 # Words that a person uses for the same thing. The sheet needs only one of them.
@@ -179,7 +180,9 @@ def from_the_sheet(question: str) -> tuple[str, bool] | None:
         return None
     if best[0] == len(set(asked)):
         return best[3], True
-    return (UNSURE[best[2]] + best[3], False) if HOW & set(said) else None
+    # Half of it, and more than one word, is no chance hit either.
+    near = HOW & set(said) or 2 <= best[0] >= len(set(asked)) / 2
+    return (UNSURE[best[2]] + best[3], False) if near else None
 
 
 def plain(answer: str) -> str:
