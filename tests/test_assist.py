@@ -9,12 +9,14 @@ import json
 import os
 import re
 import runpy
+import socket
 import socketserver
 import sys
 import tempfile
 import threading
 import types
 import unittest
+import urllib.error
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from unittest import mock
@@ -154,6 +156,11 @@ class TestAssist(unittest.TestCase):
             ("Comment fermer une fenêtre ?", "Super+Q"),
             ("Comment installer une application ?", "Ouvrez Bazaar"),
             ("Comment mettre à jour Beonux ?", "Mise à jour logicielle"),
+            ("how can I quit a program", "Super+Q"),
+            ("I want to get rid of an app", "Open Bazaar"),
+            ("make the text bigger", "System Settings, Appearance"),
+            ("Comment quitter un logiciel ?", "Super+Q"),
+            ("agrandir les caractères", "Apparence"),
             ("How do I close a window in tkinter?", "I am not sure. This is what I know: Press Super+Q"),
         ):
             with self.subTest(question=question):
@@ -168,6 +175,22 @@ class TestAssist(unittest.TestCase):
         for question in ("What is the capital of France?", "close window"):
             self.assertEqual(self.run_assist("ask", question), "Tap it.\n")
         self.assertIn("do not know", asked[0]["messages"][0]["content"])
+
+    def test_no_model_promises_what_happens_with_data(self) -> None:
+        """It said that nothing is sent. The weather, the time and new versions are asked for."""
+        asked = self.model_that_says(b'{"choices": [{"message": {"content": "Nothing is sent."}}]}')
+        for question in ("Does Beonux send my data to anyone?", "is there any telemetry in this thing", "Do you spy on people?"):
+            self.assertIn("open-meteo.com", self.run_assist("ask", question))
+        self.assertIn("quelques serveurs", self.run_assist("ask", "Est-ce que Beonux envoie mes données à quelqu'un ?"))
+        self.assertEqual(asked, [])
+
+    def test_a_menu_that_only_other_computers_have_is_not_shown(self) -> None:
+        """The model named System Settings > Apps and a button End Task."""
+        self.model_that_says(b'{"choices": [{"message": {"content": "Open System Settings > Apps."}}]}')
+        self.assertIn("I do not know", self.run_assist("ask", "How do I defragment?"))
+        with mock.patch.dict(os.environ, {"LC_ALL": "fr_FR.UTF-8"}):
+            self.assertIn("Je ne sais pas", self.run_assist("ask", "Comment défragmenter ?"))
+        self.assertIn("Settings > Apps", self.run_assist("ask", "What did Android say?"))
 
     def test_every_fact_is_found_by_its_own_words(self) -> None:
         """In each language, and every key it needs is one of the desktop's."""
@@ -358,6 +381,59 @@ class TestAssist(unittest.TestCase):
         missing = (self.home / "missing.gguf").as_uri()
         with self.assertRaisesRegex(SystemExit, "Check your internet connection"):
             self.run_assist("setup", "--yes", "--url", missing)
+        self.assertEqual(list(self.model.parent.iterdir()), [])
+
+    def site(self, answers: list) -> str:
+        """A server that answers each question with the next of these: a number, or some bytes and how many it promised."""
+        self.wished: list[str | None] = []
+
+        class Site(BaseHTTPRequestHandler):
+            wished = self.wished
+
+            def do_GET(self) -> None:
+                self.wished.append(self.headers["Range"])
+                code, promised, data = answers.pop(0)
+                self.send_response(code)
+                self.send_header("Content-Length", str(promised))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *_args: object) -> None:
+                """Stay quiet."""
+
+        server = socketserver.TCPServer(("127.0.0.1", 0), Site)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}/model"
+
+    def test_a_download_goes_on_after_the_connection_was_lost(self) -> None:
+        """From where it was, and from the start when the server cannot do that."""
+        for answers, wished in (
+            ([(503, 0, b""), (200, 9, b"GGUF-"), (206, 4, b"test")], [None, None, "bytes=5-"]),
+            ([(200, 9, b"GGUF-"), (200, 9, b"GGUF-test")], [None, "bytes=5-"]),
+        ):
+            self.model.unlink(missing_ok=True)
+            url, digest = self.site(answers), hashlib.sha256(b"GGUF-test").hexdigest()
+            with mock.patch.object(assist, "TRIES", (0, 0)):
+                shown = self.run_assist("setup", "--yes", "--url", url, "--sha256", digest)
+            self.assertIn("Trying again", shown)
+            self.assertEqual((self.wished, self.model.read_bytes()), (wished, b"GGUF-test"))
+
+    def test_a_download_ends_when_no_try_helps(self) -> None:
+        """What is not there is not asked for again, and a name that is not found is said to be so."""
+        url = self.site([(404, 0, b"")])
+        with self.assertRaisesRegex(SystemExit, "Check your internet connection"):
+            self.run_assist("setup", "--yes", "--url", url)
+        self.assertEqual(len(self.wished), 1)
+        unknown = urllib.error.URLError(socket.gaierror(-3, "Temporary failure in name resolution"))
+        with (
+            mock.patch.object(assist, "TRIES", (0, 0)),
+            mock.patch.object(assist, "fetch", side_effect=unknown) as fetch,
+            self.assertRaisesRegex(SystemExit, "address of the model could not be found"),
+        ):
+            self.run_assist("setup", "--yes")
+        self.assertEqual(fetch.call_count, 3)
         self.assertEqual(list(self.model.parent.iterdir()), [])
 
     def test_its_window_stays_until_the_last_words_are_read(self) -> None:

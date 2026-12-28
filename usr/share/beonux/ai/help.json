@@ -85,7 +85,8 @@
     "app store",
     "remove app",
     "uninstall app",
-    "delete app"
+    "delete app",
+    "get rid app"
    ],
    "fr": [
     "installer app",
@@ -96,7 +97,8 @@
     "magasin app",
     "supprimer app",
     "desinstaller app",
-    "desinstaller programme"
+    "desinstaller programme",
+    "debarrasser app"
    ]
   },
   "en": "Open Bazaar from the dock or the launcher. Search for the app there to install or remove it.",
@@ -567,7 +569,8 @@
     "change theme",
     "theme",
     "text size",
-    "bigger text"
+    "bigger text",
+    "read text"
    ],
    "fr": [
     "mode sombre",
@@ -575,7 +578,8 @@
     "changer theme",
     "theme",
     "taille texte",
-    "texte plus grand"
+    "texte plus grand",
+    "texte grand"
    ]
   },
   "en": "Open System Settings, Appearance. Light or dark, colours and the size of text are there.",
@@ -897,5 +901,37 @@
   },
   "en": "No program of Beonux listens on the network. The command ss -tulnp shows it.",
   "fr": "Aucun programme de Beonux n’écoute sur le réseau. La commande ss -tulnp le montre."
+ },
+ {
+  "always": true,
+  "when": {
+   "en": [
+    "send data",
+    "sends data",
+    "collect data",
+    "my data",
+    "telemetry",
+    "privacy",
+    "track me",
+    "tracking",
+    "spy",
+    "spying"
+   ],
+   "fr": [
+    "envoyer donnees",
+    "envoie donnees",
+    "collecter donnees",
+    "collecte donnees",
+    "mes donnees",
+    "telemetrie",
+    "vie privee",
+    "confidentialite",
+    "pister",
+    "espionner",
+    "espionne"
+   ]
+  },
+  "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, open-meteo.com for the weather, GitHub for a new version of Beonux, Flathub for apps, and ip-api.com for your place if you turn automatic location on. Each of them sees your internet address. What you ask me stays on this computer. Apps and websites have rules of their own.",
+  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, open-meteo.com pour la météo, GitHub pour une nouvelle version de Beonux, Flathub pour les apps, et ip-api.com pour votre position si vous activez la localisation automatique. Chacun voit votre adresse Internet. Ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles."
  }
 ]

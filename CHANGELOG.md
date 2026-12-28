@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Find a fact also when a person uses another word for the same thing, such as program for app or quit for close.
+- Answer from the sheet what happens with a person's data, and say which servers are asked. The model promised that nothing is sent.
+- Do not show an answer that names a menu or a button which Beonux does not have.
+- Go on with a download after the connection was lost, up to four more times, and say so when the address could not be found.
 - Answer questions about using Beonux from a sheet of facts in English and French, with the keys of the desktop. The model invented them.
 - Say how far the download is, and that Beonux AI is ready. The set-up speaks French.
 - Show answers without the signs of Markdown.
