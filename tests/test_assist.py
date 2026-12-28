@@ -360,6 +360,28 @@ class TestAssist(unittest.TestCase):
             self.run_assist("setup", "--yes", "--url", missing)
         self.assertEqual(list(self.model.parent.iterdir()), [])
 
+    def test_its_window_stays_until_the_last_words_are_read(self) -> None:
+        """It closed at once, whether all was well or not."""
+        missing = (self.home / "missing.gguf").as_uri()
+        with mock.patch.object(sys, "stdin", io.StringIO("\n")), mock.patch.dict(os.environ, {"LC_ALL": "fr_FR.UTF-8"}):
+            shown = self.run_assist("setup", "--yes", "--window", "--url", missing)
+        self.assertIn("Vérifiez votre connexion Internet", shown)
+        self.assertTrue(shown.endswith("Appuyez sur Entrée pour fermer cette fenêtre. "), shown)
+        # Both places that open it start the program itself. A command between quotes was read differently by each of them.
+        entry = (ROOT / "usr/share/applications/beonux-ai-setup.desktop").read_text(encoding="utf-8")
+        self.assertIn("\nExec=kitty -e beonux-assist setup --window\n", entry)
+        launcher = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAILauncher.qml").read_text(encoding="utf-8")
+        self.assertIn('"exec:kitty -e beonux-assist setup --window"', launcher)
+
+    def test_no_word_is_cut_at_the_edge_of_a_terminal(self) -> None:
+        """A file gets each line whole."""
+        answer = "The system files are read-only, so pacman does not install into them."
+        self.assertEqual(assist.in_lines(answer), answer)
+        with mock.patch.object(sys, "stdout", mock.Mock(isatty=lambda: True)), mock.patch.dict(os.environ, {"COLUMNS": "30"}):
+            lines = assist.in_lines(answer + "\nNext").splitlines()
+        self.assertLessEqual(max(map(len, lines)), 30)
+        self.assertEqual(" ".join(lines), answer + " Next")
+
     def test_reads_a_large_model_in_parts(self) -> None:
         """The real model is 1.12 GB, so it is never read at once."""
         self.model.parent.mkdir(parents=True)

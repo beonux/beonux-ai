@@ -114,7 +114,7 @@ Item {
                 name: I18n.trFor("beonuxAI", "Set Up Beonux AI"),
                 icon: "material:download",
                 comment: I18n.trFor("beonuxAI", "Download it once (1.12 GB), then use it without the internet"),
-                action: "exec:kitty -e sh -lc 'beonux-assist setup; echo \"\"; read -r _'",
+                action: "exec:kitty -e beonux-assist setup --window",
                 categories: ["Beonux AI"]
             })
         }
