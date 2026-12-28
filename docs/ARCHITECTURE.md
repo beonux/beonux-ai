@@ -18,7 +18,7 @@ Questions and answers are not saved.
 
 ## How it starts
 
-The service has a condition on the model file, so it does nothing without one. `beonux-assist setup` downloads the model, compares its SHA-256 and enables the service. Without the model, `beonux-assist` answers from a short built-in list.
+The service has a condition on the model file, so it does nothing without one. `beonux-assist setup` downloads the model, compares its SHA-256 and enables the service. Questions about using Beonux never reach the model: `beonux-assist` answers them from `usr/share/beonux/ai/help.json`, and reads the keys from the desktop’s own shortcut file.
 
 ## Where files go
 

@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Answer questions about using Beonux from a sheet of facts in English and French, with the keys of the desktop. The model invented them.
+- Say how far the download is, and that Beonux AI is ready. The set-up speaks French.
+- Show answers without the signs of Markdown.
 - Move the assistant here from beonux-settings and beonux-shell: `beonux-assist`, `beonux-ai.service`, the setup entry, the addresses for terminal tools and the BeonuxAI plugin. Nothing in them changed in the move.
 - Add tests that cover the whole command, a fuzz target for the permissions file, a benchmark and the package recipe.
 - Call the assistant Beonux, and Beonux AI where it could be confused with the system. Say what happened and what to do when a download fails.

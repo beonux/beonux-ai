@@ -8,9 +8,11 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import socket
 import subprocess
 import time
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -35,15 +37,121 @@ SUGGESTIONS = [
     ("journalctl -p 3 -xb", "Show errors from the current boot"),
 ]
 
-KNOWLEDGE_BASE = {
-    "port": "Beonux ships with zero listening network ports by default. Verify with: ss -tulnp",
-    "update": "Beonux uses atomic A/B updates via systemd-sysupdate and beonux-health.service auto-rollback. Run: beonux-ctl update",
-    "appimage": "Drop portable .AppImage files into ~/Applications (chmod +x) — they use native XDG user data without modifying /usr.",
-    "aur": "Use Distrobox for full pacman and AUR workflows inside $HOME: distrobox create --name dev --image archlinux:latest",
-    "pacman": "Host /usr is read-only EROFS + dm-verity. Use Distrobox for pacman/AUR or AppImage in ~/Applications for desktop apps.",
-    "verity": "Root /usr is mounted read-only on EROFS with block-level dm-verity verification. Check with: beonux-ctl status",
-    "search": "Share system-wide search across Files, Desktop, Terminal & AI with: beonux-search <query> (exclude paths in ~/.config/beonux/ai-policy.json or .aiignore).",
+# What is true about using Beonux, in each language. Its keys are read from the file the desktop uses,
+# so an answer never names a key that does something else.
+SHARE = Path(__file__).resolve().parents[1] / "share/beonux"
+# Words that say nothing about what is asked.
+FILLER = set(
+    "a about an and at beonux by can computer could d do does for go have how i in is it laptop ll m me my now of on or "
+    "os pc please s should system t the there this to turn use using want way what when where which with would you your "
+    "au aux avec c ce ces cet cette comment d dans de des du en est et faire fait il j je l la le les m ma mes moi mon "
+    "n ne on ou ordinateur par pas peut peux pour puis qu que quel quelle qui quoi s sa se ses sont sur systeme t un une "
+    "va veux voudrais vous y".split()
+)
+HOW = {"how", "where", "can", "comment", "ou", "puis", "peux"}
+FRENCH = set("comment ou est le la les un une des du mon ma mes je puis peux mettre faire quel quelle au avec".split())
+KEYS = {
+    "en": {"Mod": "Super", "Ctrl": "Control", "Return": "Enter", "BracketLeft": "[", "BracketRight": "]", "Print": "Print Screen"},
+    "fr": {
+        "Mod": "Super", "Ctrl": "Contrôle", "Shift": "Maj", "Return": "Entrée", "Space": "Espace", "Escape": "Échap",
+        "Delete": "Suppr", "Tab": "Tab", "Left": "Gauche", "Right": "Droite", "Up": "Haut", "Down": "Bas",
+        "Page_Up": "Page précédente", "Page_Down": "Page suivante", "Print": "Impr. écran",
+    },
+}  # fmt: skip
+UNSURE = {
+    "en": "I am not sure. This is what I know: ",
+    "fr": "Je ne suis pas sûr. Voici ce que je sais : ",
 }
+NO_MODEL = {
+    "en": "I do not know. Ask about using Beonux, or set up Beonux AI in the launcher for other questions.",
+    "fr": "Je ne sais pas. Posez une question sur l’usage de Beonux, ou configurez Beonux AI dans le lanceur pour le reste.",
+}
+FRENCH_SETUP = {
+    "Beonux AI works on this computer, without the internet.": "Beonux AI fonctionne sur cet ordinateur, sans Internet.",
+    "To set it up, 1.12 GB are downloaded once from huggingface.co.": "Pour le configurer, 1,12 Go sont téléchargés une seule fois depuis huggingface.co.",
+    "Download it now? [y/N] ": "Télécharger maintenant ? [o/N] ",
+    "Beonux AI is already downloaded. Turning it on.": "Beonux AI est déjà téléchargé. Activation en cours.",
+    "Nothing was downloaded. You can set up Beonux AI at any time.": "Rien n’a été téléchargé. Vous pouvez configurer Beonux AI à tout moment.",
+    "Downloading Beonux AI (1.12 GB). This can take a few minutes.": "Téléchargement de Beonux AI (1,12 Go). Cela peut prendre quelques minutes.",
+    "The download is complete and correct. Turning on Beonux AI.": "Le téléchargement est complet et correct. Activation de Beonux AI.",
+    "Beonux AI is ready. Ask it in the launcher: type ? and your question.": "Beonux AI est prêt. Dans le lanceur, tapez ? puis votre question.",
+}  # fmt: skip
+RULES = (
+    "You are the assistant of Beonux, a Linux desktop, on this computer and offline. Answer in the language of the "
+    "question, in plain text without Markdown, in a few short sentences. You have no instructions about Beonux itself: "
+    "if a question is about using this computer, say that you do not know, and name System Settings. "
+    "Never invent a key, a menu, an app or a command."
+)
+
+
+def split(text: str) -> list[str]:
+    """The words of a text, small and without accents."""
+    bare = unicodedata.normalize("NFD", text.lower())
+    return re.findall(r"[a-z0-9]+", "".join(c for c in bare if not unicodedata.combining(c)))
+
+
+def shortcuts() -> dict[str, str]:
+    """What each shortcut is called in the file of the desktop, and its keys. The first one of a name counts."""
+    found: dict[str, str] = {}
+    config = SHARE / "niri/config.kdl"
+    text = config.read_text(encoding="utf-8") if config.is_file() else ""
+    for keys, title in re.findall(r'(?m)^ +([\w+]+) [^{\n]*hotkey-overlay-title="([^"]+)"', text):
+        found.setdefault(title, keys)
+    return found
+
+
+def spoken(keys: str, language: str) -> str:
+    """The keys as a person reads them."""
+    return "+".join(KEYS[language].get(key, key.replace("_", " ")) for key in keys.split("+"))
+
+
+def covers(phrase: str, asked: list[str]) -> set[str]:
+    """The words of the question that this phrase explains, when all of the phrase is in it."""
+    hit = set()
+    for part in split(phrase):
+        same = {word for word in asked if word == part or (len(part) > 2 and word.startswith(part))}
+        if not same:
+            return set()
+        hit |= same
+    return hit
+
+
+def from_the_sheet(question: str) -> tuple[str, bool] | None:
+    """What the sheet says to this question, and whether it is all that was asked."""
+    said = split(question)
+    asked = [word for word in said if word not in FILLER] or said
+    keys, best = shortcuts(), (0, False, "", "")
+    spoken_here = "fr" if FRENCH & set(said) else "en"
+    for fact in json.loads((SHARE / "ai/help.json").read_text(encoding="utf-8")):
+        names = fact.get("keys", [])
+        if any(name not in keys for name in names):
+            continue
+        for language, phrases in fact["when"].items():
+            hits = [covers(phrase, said) & set(asked) for phrase in phrases]
+            most = max(map(len, hits))
+            if (most, language == spoken_here) > best[:2]:
+                text = fact[language].format(*(spoken(keys[name], language) for name in names))
+                best = (most, language == spoken_here, language, text)
+    if not best[0]:
+        return None
+    if best[0] == len(set(asked)):
+        return best[3], True
+    return (UNSURE[best[2]] + best[3], False) if HOW & set(said) else None
+
+
+def plain(answer: str) -> str:
+    """The words without the signs of Markdown, which the launcher would show."""
+    return re.sub(r"(?m)^```\w*\n?|\*\*|^#+ ", "", answer).replace("`", "").strip()
+
+
+def own_language() -> str:
+    """French when the computer speaks it."""
+    return "fr" if (os.environ.get("LC_ALL") or os.environ.get("LANG", "")).startswith("fr") else "en"
+
+
+def say(text: str, end: str = "\n") -> None:
+    """Print a line of the set-up in the language of the computer."""
+    print(FRENCH_SETUP[text] if own_language() == "fr" else text, end=end, flush=True)
 
 
 def policy_path() -> Path:
@@ -153,25 +261,13 @@ def cmd_suggest(partial: str, as_json: bool) -> int:
 
 def cmd_ask(question: str, as_json: bool) -> int:
     policy = load_policy()
-    ql = question.lower()
-
-    # The model of this computer first.
-    answer = ask_model(
-        question,
-        "You are Beonux OS's local offline assistant. Be concise, accurate, and respect read-only /usr.",
-        LONG,
-    )
-    source = "local-llm"
-    if not answer:
-        source = "offline-kb"
-        hits = [v for k, v in KNOWLEDGE_BASE.items() if k in ql]
-        if hits:
-            answer = " ".join(hits)
-        else:
-            answer = (
-                "Offline Beonux Assistant ready. Ask about updates, dm-verity, AppImage, Distrobox/AUR, "
-                "open ports, or search. For other questions, set up Beonux AI in the launcher."
-            )
+    known = from_the_sheet(question)
+    if known:
+        answer, source = known[0], "help" if known[1] else "help-near"
+    else:
+        told = ask_model(question, RULES, LONG)
+        answer = plain(told) if told else NO_MODEL[own_language()]
+        source = "local-llm" if told else "none"
 
     # Optionally include local search hits if file reading is permitted in Settings
     files = []
@@ -224,10 +320,11 @@ def cmd_policy(args: argparse.Namespace) -> int:
 
 def agrees() -> bool:
     """Ask before the download. No answer means no."""
-    print("Beonux AI works on this computer, without the internet.")
-    print("To set it up, 1.12 GB are downloaded once from huggingface.co.")
+    say("Beonux AI works on this computer, without the internet.")
+    say("To set it up, 1.12 GB are downloaded once from huggingface.co.")
     try:
-        return input("Download it now? [y/N] ").strip().lower() in ("y", "yes")
+        say("Download it now? [y/N] ", end="")
+        return input().strip().lower() in ("y", "yes", "o", "oui")
     except EOFError:
         return False
 
@@ -251,33 +348,43 @@ def cmd_setup(args: argparse.Namespace) -> int:
                     h.update(chunk)
             digest = h.hexdigest()
         if digest == expected:
-            print("Beonux AI is already downloaded. Turning it on.")
+            say("Beonux AI is already downloaded. Turning it on.")
             subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
             return 0
 
     if not (args.yes or agrees()):
-        print("Nothing was downloaded. You can set up Beonux AI at any time.")
+        say("Nothing was downloaded. You can set up Beonux AI at any time.")
         return 0
 
-    print("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
+    say("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
     h = hashlib.sha256()
     try:
         with urllib.request.urlopen(url, timeout=60) as resp, part.open("wb") as out:
+            size, done = int(resp.headers.get("Content-Length") or 0), 0
             while chunk := resp.read(1024 * 1024):
                 out.write(chunk)
                 h.update(chunk)
+                done += len(chunk)
+                if size:
+                    print(f"\r{done * 100 // size} %", end="", flush=True)
+        print()
     except OSError as error:
         part.unlink(missing_ok=True)
-        raise SystemExit(f"Beonux AI could not be downloaded. Check your internet connection and free space, then try again.\nDetails: {error}") from None
+        raise SystemExit(
+            f"Beonux AI could not be downloaded. Check your internet connection and free space, then try again.\nDetails: {error}"
+        ) from None
 
     actual = h.hexdigest()
     if actual != expected:
         part.unlink(missing_ok=True)
-        raise SystemExit(f"The download was damaged or changed, so nothing was kept. Try again.\nDetails: SHA-256 is {actual}, not {expected}")
+        raise SystemExit(
+            f"The download was damaged or changed, so nothing was kept. Try again.\nDetails: SHA-256 is {actual}, not {expected}"
+        )
 
     part.replace(target)
-    print("The download is complete and correct. Turning on Beonux AI.")
+    say("The download is complete and correct. Turning on Beonux AI.")
     subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
+    say("Beonux AI is ready. Ask it in the launcher: type ? and your question.")
     return 0
 
 

@@ -28,6 +28,38 @@ assist = fuzz_policy.assist
 SERVICE = ROOT / "usr/lib/systemd/user/beonux-ai.service"
 
 
+SHORTCUTS = "binds {\n" + "".join(
+    f'    {keys} repeat=false hotkey-overlay-title="{title}" {{ act; }}\n'
+    for keys, title in (
+        ("Mod+Space", "Launcher"),
+        ("Mod+Escape", "Lock the screen"),
+        ("Mod+Ctrl+Q", "Lock the screen"),
+        ("Mod+Q", "Close the window"),
+        ("Ctrl+Alt+Delete", "Power menu"),
+        ("Mod+Tab", "Overview"),
+        ("Mod+Alt+Left", "Go to the window on the left"),
+        ("Mod+Alt+Right", "Go to the window on the right"),
+        ("Mod+M", "Put the window into the dock"),
+        ("Mod+Alt+F", "Make the window as wide as the screen"),
+        ("Mod+Ctrl+F", "Fill the screen with the window"),
+        ("Mod+Alt+R", "Change the width of the window"),
+        ("Mod+Alt+Ctrl+Left", "Move the window left"),
+        ("Mod+Alt+Ctrl+Right", "Move the window right"),
+        ("Mod+Alt+Page_Up", "Go to the workspace above"),
+        ("Mod+Alt+Page_Down", "Go to the workspace below"),
+        ("Mod+Alt+Ctrl+Page_Down", "Take the window to the workspace below"),
+        ("Mod+Alt+D", "Show the desktop"),
+        ("Print", "Take a picture of a part of the screen"),
+        ("Ctrl+Print", "Take a picture of the screen"),
+        ("Alt+Print", "Take a picture of the window"),
+        ("Mod+Alt+V", "Clipboard"),
+        ("Mod+Return", "Terminal"),
+        ("Mod+Alt+E", "Files"),
+        ("Mod+Alt+I", "Notifications"),
+    )
+)
+
+
 class TestAssist(unittest.TestCase):
     """Each test has a home folder of its own, and a systemctl that only writes down what it was asked."""
 
@@ -38,9 +70,7 @@ class TestAssist(unittest.TestCase):
         self.home = Path(folder.name)
         self.model = self.home / "data/beonux/models/default.gguf"
         manager = self.home / "systemctl"
-        manager.write_text(
-            '#!/bin/sh\necho "$@" >> "$HOME/activation"\n', encoding="utf-8"
-        )
+        manager.write_text('#!/bin/sh\necho "$@" >> "$HOME/activation"\n', encoding="utf-8")
         manager.chmod(0o755)
         env = {
             "HOME": str(self.home),
@@ -75,9 +105,7 @@ class TestAssist(unittest.TestCase):
 
         class Model(BaseHTTPRequestHandler):
             def do_POST(self) -> None:
-                asked.append(
-                    json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                )
+                asked.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
                 self.send_response(503 if len(asked) <= loading else 200)
                 self.end_headers()
                 self.wfile.write(answer)
@@ -96,20 +124,81 @@ class TestAssist(unittest.TestCase):
     def test_answers_without_a_model(self) -> None:
         """The built-in list answers, and a missing search tool is not an error."""
         answer = json.loads(self.run_assist("ask", "verity", "--json"))
-        self.assertEqual(answer["source"], "offline-kb")
+        self.assertEqual(answer["source"], "help")
         self.assertIn("dm-verity", answer["answer"])
         self.assertEqual(answer["related"], [])
-        self.assertIn("ready", self.run_assist("ask", "something", "else"))
+        self.assertIn("I do not know", self.run_assist("ask", "something", "else"))
+        with mock.patch.dict(os.environ, {"LC_ALL": "fr_FR.UTF-8"}):
+            self.assertIn("Je ne sais pas", self.run_assist("ask", "autre", "chose"))
 
     def test_uses_the_model_when_there_is_one(self) -> None:
         """The model's own words come back, and only this computer is asked."""
-        asked = self.model_that_says(
-            b'{"choices": [{"message": {"content": " Hello. "}}]}'
-        )
+        asked = self.model_that_says(b'{"choices": [{"message": {"content": " Hello. "}}]}')
         answer = json.loads(self.run_assist("ask", "hi", "--json"))
         self.assertEqual((answer["source"], answer["answer"]), ("local-llm", "Hello."))
         self.assertEqual(asked[0]["messages"][1]["content"], "hi")
         self.assertIn("[Beonux AI] Hello.", self.run_assist("suggest", "dis"))
+
+    def test_answers_about_beonux_from_the_sheet(self) -> None:
+        """The model invented an app drawer, a power button and an App Store. It is not even asked."""
+        asked = self.model_that_says(b'{"choices": [{"message": {"content": "Tap it."}}]}')
+        share = self.with_shortcuts()
+        for question, answer in (
+            ("How do I open an app?", "Super+Space"),
+            ("How do I lock the screen?", "Super+Escape"),
+            ("How do I close a window?", "Super+Q"),
+            ("How do I install an app?", "Bazaar"),
+            ("How do I update Beonux?", "Software Update"),
+            ("Comment ouvrir une application ?", "Super+Espace"),
+            ("Comment verrouiller l'écran ?", "Super+Échap"),
+            ("Comment fermer une fenêtre ?", "Super+Q"),
+            ("Comment installer une application ?", "Ouvrez Bazaar"),
+            ("Comment mettre à jour Beonux ?", "Mise à jour logicielle"),
+            ("How do I close a window in tkinter?", "I am not sure. This is what I know: Press Super+Q"),
+        ):
+            with self.subTest(question=question):
+                self.assertIn(answer, self.run_assist("ask", question))
+        # A person changed the key, so the answer changes too.
+        config = share / "niri/config.kdl"
+        config.write_text(config.read_text(encoding="utf-8").replace("Mod+Q", "Mod+W"), encoding="utf-8")
+        self.assertIn("Super+W", self.run_assist("ask", "close window"))
+        self.assertEqual(asked, [])
+        # Other questions go to the model, and one without a fact for its key too.
+        config.unlink()
+        for question in ("What is the capital of France?", "close window"):
+            self.assertEqual(self.run_assist("ask", question), "Tap it.\n")
+        self.assertIn("do not know", asked[0]["messages"][0]["content"])
+
+    def test_every_fact_is_found_by_its_own_words(self) -> None:
+        """In each language, and every key it needs is one of the desktop's."""
+        self.with_shortcuts()
+        facts = json.loads((ROOT / "usr/share/beonux/ai/help.json").read_text(encoding="utf-8"))
+        for fact in facts:
+            self.assertEqual(sorted(fact["when"]), ["en", "fr"])
+            for language, start in (("en", "How do I"), ("fr", "Comment")):
+                self.assertEqual(fact[language].count("{"), len(fact.get("keys", [])))
+                for phrase in fact["when"][language]:
+                    with self.subTest(phrase=phrase):
+                        answer, whole = assist.from_the_sheet(f"{start} {phrase} ?")
+                        self.assertTrue(whole)
+                        self.assertTrue(answer.startswith(fact[language].split("{")[0]))
+
+    def with_shortcuts(self) -> Path:
+        """A system with the sheet and with the shortcuts of the desktop."""
+        share = self.home / "share"
+        (share / "niri").mkdir(parents=True)
+        (share / "ai").symlink_to(ROOT / "usr/share/beonux/ai")
+        (share / "niri/config.kdl").write_text(SHORTCUTS, encoding="utf-8")
+        patched = mock.patch.object(assist, "SHARE", share)
+        patched.start()
+        self.addCleanup(patched.stop)
+        return share
+
+    def test_shows_no_signs_of_markdown(self) -> None:
+        """The launcher shows text as it is."""
+        words = "## Title\n**Bold** and `code`:\n```sh\nls\n```"
+        self.model_that_says(json.dumps({"choices": [{"message": {"content": words}}]}).encode())
+        self.assertEqual(self.run_assist("ask", "bread"), "Title\nBold and code:\nls\n")
 
     def test_waits_while_the_model_is_read_into_memory(self) -> None:
         """Right after a sign-in the model is there but not ready, and the question is asked again."""
@@ -124,27 +213,23 @@ class TestAssist(unittest.TestCase):
         hello = b'{"choices": [{"message": {"content": "Hello."}}]}'
         asked = self.model_that_says(hello, loading=float("inf"))
         passed = [0.0]
-        clock = types.SimpleNamespace(
-            monotonic=lambda: passed[0], sleep=lambda pause: passed.__setitem__(0, passed[0] + pause)
-        )
+        clock = types.SimpleNamespace(monotonic=lambda: passed[0], sleep=lambda pause: passed.__setitem__(0, passed[0] + pause))
         with mock.patch.multiple(assist, LONG=20, PAUSE=10, time=clock):
             answer = json.loads(self.run_assist("ask", "hi", "--json"))
-        self.assertEqual((answer["source"], len(asked)), ("offline-kb", 2))
+        self.assertEqual((answer["source"], len(asked)), ("none", 2))
 
     def test_no_address_is_taken_from_the_permissions(self) -> None:
         """An old file, or one that somebody changed, cannot send a question away."""
         self.write_policy({"local_endpoint": "http://example.invalid/", "offline_only": False})
-        self.assertEqual(json.loads(self.run_assist("ask", "aur", "--json"))["source"], "offline-kb")
+        self.assertEqual(json.loads(self.run_assist("ask", "bread", "--json"))["source"], "none")
         asked = self.model_that_says(b'{"choices": [{"message": {"content": "Here."}}]}')
-        self.assertIn("Here.", self.run_assist("ask", "aur"))
+        self.assertIn("Here.", self.run_assist("ask", "bread"))
         self.assertEqual(len(asked), 1)
 
     def test_an_answer_it_cannot_read_is_no_answer(self) -> None:
         """The built-in list steps in."""
         self.model_that_says(b"not json")
-        self.assertEqual(
-            json.loads(self.run_assist("ask", "aur", "--json"))["source"], "offline-kb"
-        )
+        self.assertEqual(json.loads(self.run_assist("ask", "bread", "--json"))["source"], "none")
 
     def test_shows_related_files_only_with_permission(self) -> None:
         """The search tool is asked only after a person allowed it."""
@@ -174,9 +259,7 @@ class TestAssist(unittest.TestCase):
 
     def test_a_broken_search_tool_does_not_break_the_answer(self) -> None:
         """The answer comes without files when the search tool fails."""
-        (self.home / "beonux-search").write_text(
-            "raise SystemExit(3)\n", encoding="utf-8"
-        )
+        (self.home / "beonux-search").write_text("raise SystemExit(3)\n", encoding="utf-8")
         self.write_policy({"allow_file_read": True})
         with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
             shown = json.loads(self.run_assist("ask", "verity", "--json"))
@@ -202,17 +285,13 @@ class TestAssist(unittest.TestCase):
         self.assertFalse(json.loads(self.run_assist("policy"))["allow_file_read"])
         self.run_assist("policy", "--allow-write", "true")
         saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(
-            saved, {"allow_file_read": False, "allow_settings_write": True}
-        )
+        self.assertEqual(saved, {"allow_file_read": False, "allow_settings_write": True})
         self.assertTrue(path.with_name("ai-policy.json.unreadable").is_file())
 
     def test_suggests_and_can_be_told_not_to(self) -> None:
         """Suggestions stop when the person turns them off."""
         found = json.loads(self.run_assist("suggest", "distrobox", "--json"))
-        self.assertTrue(
-            any("distrobox" in item["command"] for item in found["suggestions"])
-        )
+        self.assertTrue(any("distrobox" in item["command"] for item in found["suggestions"]))
         self.assertIn("beonux-ctl status", self.run_assist("suggest", "zzzz"))
         self.write_policy({"allow_command_suggest": False})
         self.assertEqual(self.run_assist("suggest", "distrobox", "--json"), "")
@@ -268,8 +347,10 @@ class TestAssist(unittest.TestCase):
             self.assertIn("Nothing was downloaded", shown)
             self.assertFalse(self.model.exists())
             self.assertFalse((self.home / "activation").exists())
-        with mock.patch.object(sys, "stdin", io.StringIO("Yes\n")):
-            self.assertIn("complete and correct", self.run_assist(*setup))
+        with mock.patch.object(sys, "stdin", io.StringIO("Oui\n")), mock.patch.dict(os.environ, {"LC_ALL": "fr_FR.UTF-8"}):
+            shown = self.run_assist(*setup)
+        self.assertIn("\r100 %\n", shown, "how far it is")
+        self.assertIn("Beonux AI est prêt.", shown)
         self.assertTrue(self.model.exists())
 
     def test_says_so_when_the_download_cannot_start(self) -> None:
@@ -284,9 +365,7 @@ class TestAssist(unittest.TestCase):
         self.model.parent.mkdir(parents=True)
         self.model.write_bytes(b"0" * 10_000_001)
         digest = hashlib.sha256(self.model.read_bytes()).hexdigest()
-        self.assertIn(
-            "already downloaded", self.run_assist("setup", "--sha256", digest)
-        )
+        self.assertIn("already downloaded", self.run_assist("setup", "--sha256", digest))
 
     def test_any_permissions_file_gives_every_permission_a_value(self) -> None:
         """Replay the seeds of the fuzzer."""
@@ -311,9 +390,7 @@ class TestFiles(unittest.TestCase):
 
     def test_one_name(self) -> None:
         """People see Beonux AI, and no name of a model, a file format or a service."""
-        entry = (ROOT / "usr/share/applications/beonux-ai-setup.desktop").read_text(
-            encoding="utf-8"
-        )
+        entry = (ROOT / "usr/share/applications/beonux-ai-setup.desktop").read_text(encoding="utf-8")
         shown = re.findall(r"^(?:Name|Comment)=(.*)$", entry, re.MULTILINE)
         for path in (ROOT / "shell/PLUGINS/BeonuxAI").glob("*.qml"):
             shown += re.findall(
@@ -331,9 +408,7 @@ class TestFiles(unittest.TestCase):
     def test_every_text_is_french_too(self) -> None:
         """The launcher and the page of permissions, in the words that the shell looks up."""
         folder = ROOT / "shell/PLUGINS/BeonuxAI"
-        french = json.loads(
-            (folder / "translations/fr.json").read_text(encoding="utf-8")
-        )
+        french = json.loads((folder / "translations/fr.json").read_text(encoding="utf-8"))
         used = set()
         for path in folder.glob("*.qml"):
             page = path.read_text(encoding="utf-8")
@@ -347,9 +422,7 @@ class TestFiles(unittest.TestCase):
 
     def test_permissions_page_starts_from_the_saved_choice(self) -> None:
         """A box that always starts ticked tells people that files are read when they are not."""
-        page = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAISettings.qml").read_text(
-            encoding="utf-8"
-        )
+        page = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAISettings.qml").read_text(encoding="utf-8")
         self.assertIn('command: ["beonux-assist", "policy"]', page)
         self.assertIn("root.allowFileRead = saved.allow_file_read", page)
         self.assertIn("root.allowSettingsWrite = saved.allow_settings_write", page)
@@ -371,9 +444,7 @@ class TestFiles(unittest.TestCase):
     def test_actions_are_pinned(self) -> None:
         """Each action names a full commit."""
         for path in (ROOT / ".github/workflows").glob("*.yml"):
-            for action in re.findall(
-                r"uses:\s+(\S+)", path.read_text(encoding="utf-8")
-            ):
+            for action in re.findall(r"uses:\s+(\S+)", path.read_text(encoding="utf-8")):
                 self.assertRegex(action, r"@[0-9a-f]{40}$", path.name)
 
 

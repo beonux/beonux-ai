@@ -24,6 +24,7 @@ install:
 	@install -m0644 usr/lib/systemd/user/beonux-ai.service "$(DESTDIR)/usr/lib/systemd/user/"
 	@install -m0644 usr/share/applications/beonux-ai-setup.desktop "$(DESTDIR)/usr/share/applications/"
 	@install -m0644 shell/PLUGINS/BeonuxAI/*.* "$(PLUGINS)/BeonuxAI/"
+	@install -Dm0644 usr/share/beonux/ai/help.json "$(DESTDIR)/usr/share/beonux/ai/help.json"
 	@install -d "$(PLUGINS)/BeonuxAI/translations"
 	@install -m0644 shell/PLUGINS/BeonuxAI/translations/*.json "$(PLUGINS)/BeonuxAI/translations/"
 
@@ -33,8 +34,9 @@ verify-install:
 		test -x "$$stage/usr/bin/beonux-assist" && \
 		test -s "$$stage/usr/lib/systemd/user/beonux-ai.service" && \
 		test -s "$$stage/usr/share/applications/beonux-ai-setup.desktop" && \
+		test -s "$$stage/usr/share/beonux/ai/help.json" && \
 		test -s "$$stage/usr/lib/beonux-shell/PLUGINS/BeonuxAI/plugin.json" && \
-		test "$$(find "$$stage" -type f | wc -l | tr -d ' ')" = 7 && \
+		test "$$(find "$$stage" -type f | wc -l | tr -d ' ')" = 8 && \
 		echo "[verify-install] Staged install verified."
 
 coverage:

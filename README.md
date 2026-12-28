@@ -76,10 +76,10 @@ The command needs Python 3.9 or later and nothing else. Answers from the model a
 
 ## Quick Start
 
-Ask something the built-in list knows. This needs no model:
+Ask how to do something. Answers about Beonux come from a sheet of facts and need no model:
 
 ```sh
-python3 usr/bin/beonux-assist ask "verity"
+python3 usr/bin/beonux-assist ask "How do I install an app?"
 ```
 
 On Beonux, this asks first, then downloads the model (1.12 GB), checks it and turns the assistant on:
@@ -126,7 +126,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
-| Questions | Answer from the local model, or from a short built-in list without it | The list is tested |
+| Questions about Beonux | Answer from a sheet of facts in English and French, with the keys that the desktop uses. When only a part of a question is known, it says that it is not sure | Every phrase of the sheet is tested |
+| Other questions | Answer from the local model, which can be wrong | The words around it are tested, its answers are not |
 | Terminal | Suggest a command with Shift + Tab | Tested without a model |
 | Permissions | Turn off reading files or suggestions, and leave out folders | Tested |
 | Model | Refuse a download whose SHA-256 differs | Tested |

@@ -8,9 +8,9 @@ systemctl --user status beonux-ai.service
 
 `condition unmet` means that there is no model, so the assistant is off.
 
-## It gives only short, fixed answers
+## It says that it does not know
 
-The built-in list answers when the model does not. Check the service above, then its messages:
+Questions about Beonux need no model. Any other one does. Check the service above, then its messages:
 
 ```sh
 journalctl --user -u beonux-ai.service -b
