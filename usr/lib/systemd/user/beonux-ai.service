@@ -1,6 +1,6 @@
 [Unit]
 Description=Beonux AI, on this computer only
-ConditionPathExists=%h/.local/share/beonux/models/default.gguf -c 4096 -np 1 --sleep-idle-seconds 300
+ConditionPathExists=%h/.local/share/beonux/models/default.gguf
 After=default.target
 
 [Service]

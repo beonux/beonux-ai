@@ -302,9 +302,8 @@ class TestFiles(unittest.TestCase):
         for line in ("RestrictAddressFamilies=AF_UNIX", "RuntimeDirectory=beonux-ai", "RuntimeDirectoryMode=0700"):
             self.assertIn(line, text.splitlines())
         self.assertNotIn("--port", text)
-        self.assertIn(
-            "ConditionPathExists=%h/.local/share/beonux/models/default.gguf", text
-        )
+        # The whole line is the path. With more after it the model never started (F276).
+        self.assertIn("ConditionPathExists=%h/.local/share/beonux/models/default.gguf", text.splitlines())
 
     def test_one_name(self) -> None:
         """People see Beonux AI, and no name of a model, a file format or a service."""
