@@ -45,11 +45,9 @@ def check(data: bytes) -> None:
         path.write_bytes(data)
         policy = assist.load_policy()
     missing = {
-        "offline_only",
         "allow_file_read",
         "allow_settings_write",
         "allow_command_suggest",
-        "local_endpoint",
         "excluded_paths",
     } - set(policy)
     if missing:

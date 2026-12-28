@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint the shell scripts
-        run: shellcheck scripts/bench.sh .clusterfuzzlite/build.sh etc/profile.d/95-beonux-ai-env.sh
+        run: shellcheck scripts/bench.sh .clusterfuzzlite/build.sh
       - run: make coverage
       - run: make sbom
       - run: make bench

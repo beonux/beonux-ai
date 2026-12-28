@@ -211,7 +211,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Security
 
-The model listens on `127.0.0.1` only, so other computers cannot reach it. Other programs on your computer can. The [threat model](docs/THREAT_MODEL.md) lists what is still open.
+The model listens on a socket that only you can open, and on no port. No other computer, person or web page can reach it. The [threat model](docs/THREAT_MODEL.md) lists what is still open.
 
 Report vulnerabilities through the [beonux-ai security policy](SECURITY.md), not in public issues.
 

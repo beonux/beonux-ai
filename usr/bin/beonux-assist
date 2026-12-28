@@ -5,14 +5,19 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
+import socket
 import subprocess
 import urllib.request
 from pathlib import Path
 
 MODEL_URL = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 MODEL_SHA256 = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+
+# Seconds to wait for the model: a person at the prompt waits less than one who asked something.
+SOON, LONG = 2.5, 60
 
 SUGGESTIONS = [
     ("beonux-ctl status", "Show OS version, active A/B slot, dm-verity, and security posture"),
@@ -57,35 +62,42 @@ def saved_policy() -> dict | None:
 def load_policy() -> dict:
     """Every permission. Nothing is allowed to read files before a person says so."""
     defaults = {
-        "offline_only": True,
         "allow_file_read": False,
         "allow_settings_write": False,
         "allow_command_suggest": True,
-        "local_endpoint": "http://127.0.0.1:11434/v1/chat/completions",
         "excluded_paths": ["~/.ssh", "~/.gnupg"],
     }
     return defaults | (saved_policy() or {})
 
 
-def query_local_llm(prompt: str, system: str, endpoint: str) -> str | None:
-    """Query a local 127.0.0.1 OpenAI-compatible server (llama-server / ollama) if running."""
-    payload = json.dumps(
-        {
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-            "max_tokens": 220,
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(endpoint, data=payload, headers={"Content-Type": "application/json"})
+def model_socket() -> Path:
+    """Where the model of this person listens. systemd makes the folder, and nobody else may open it."""
+    return Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "beonux-ai" / "model.sock"
+
+
+class ModelConnection(http.client.HTTPConnection):
+    """A line to the model that cannot leave this computer: it has no address."""
+
+    def connect(self) -> None:
+        """Open the socket."""
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(str(model_socket()))
+
+
+def ask_model(prompt: str, system: str, patience: float) -> str | None:
+    """The answer of the model, or nothing when it is not there or takes too long."""
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+    question = json.dumps({"messages": messages, "temperature": 0.2, "max_tokens": 220})
+    line = ModelConnection("localhost", timeout=patience)
     try:
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"].strip()
-    except Exception:
+        line.request("POST", "/v1/chat/completions", question, {"Content-Type": "application/json"})
+        answer = json.loads(line.getresponse().read())
+        return answer["choices"][0]["message"]["content"].strip()
+    except (OSError, http.client.HTTPException, ValueError, LookupError, TypeError, AttributeError):
         return None
+    finally:
+        line.close()
 
 
 def cmd_suggest(partial: str, as_json: bool) -> int:
@@ -101,10 +113,10 @@ def cmd_suggest(partial: str, as_json: bool) -> int:
     if not matches:
         matches = [{"command": cmd, "explanation": desc} for cmd, desc in SUGGESTIONS[:3]]
 
-    llm_reply = query_local_llm(
+    llm_reply = ask_model(
         f"Partial shell command: {partial!r}. Return up to 3 safe Linux commands and 1-line explanations.",
         "You are Beonux's offline terminal assistant. Never execute anything; only suggest.",
-        policy["local_endpoint"],
+        SOON,
     )
     if as_json:
         print(json.dumps({"partial": partial, "suggestions": matches, "llm": llm_reply}, indent=2))
@@ -121,11 +133,11 @@ def cmd_ask(question: str, as_json: bool) -> int:
     policy = load_policy()
     ql = question.lower()
 
-    # Check local LLM first (strictly 127.0.0.1 / offline)
-    answer = query_local_llm(
+    # The model of this computer first.
+    answer = ask_model(
         question,
         "You are Beonux OS's local offline assistant. Be concise, accurate, and respect read-only /usr.",
-        policy["local_endpoint"],
+        LONG,
     )
     source = "local-llm"
     if not answer:
@@ -136,7 +148,7 @@ def cmd_ask(question: str, as_json: bool) -> int:
         else:
             answer = (
                 "Offline Beonux Assistant ready. Ask about updates, dm-verity, AppImage, Distrobox/AUR, "
-                "open ports, or search — or start a local llama-server on 127.0.0.1:11434 for generative answers."
+                "open ports, or search. For other questions, set up Beonux AI in the launcher."
             )
 
     # Optionally include local search hits if file reading is permitted in Settings
@@ -145,7 +157,7 @@ def cmd_ask(question: str, as_json: bool) -> int:
         try:
             search_bin = Path(__file__).with_name("beonux-search")
             out = subprocess.check_output(
-                ["python3", str(search_bin), question, "--limit", "3", "--json"],
+                ["python3", str(search_bin), "--limit", "3", "--json", "--", question],
                 text=True,
                 timeout=2,
             )

@@ -9,11 +9,12 @@ import json
 import os
 import re
 import runpy
+import socketserver
 import sys
 import tempfile
 import threading
 import unittest
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from unittest import mock
 
@@ -44,13 +45,12 @@ class TestAssist(unittest.TestCase):
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / "config"),
             "XDG_DATA_HOME": str(self.home / "data"),
+            "XDG_RUNTIME_DIR": str(self.home),
             "PATH": f"{self.home}{os.pathsep}{os.environ['PATH']}",
         }
         patched = mock.patch.dict(os.environ, env)
         patched.start()
         self.addCleanup(patched.stop)
-        # A port where nothing answers, so that a model on this computer is never asked.
-        self.write_policy({"local_endpoint": "http://127.0.0.1:9/v1/chat/completions"})
 
     def write_policy(self, policy: dict) -> None:
         """Save a permissions file."""
@@ -84,15 +84,12 @@ class TestAssist(unittest.TestCase):
             def log_message(self, *_args: object) -> None:
                 """Stay quiet."""
 
-        server = HTTPServer(("127.0.0.1", 0), Model)
+        place = assist.model_socket()
+        place.parent.mkdir()
+        server = socketserver.UnixStreamServer(str(place), Model)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        self.write_policy(
-            {
-                "local_endpoint": f"http://127.0.0.1:{server.server_port}/v1/chat/completions"
-            }
-        )
         return asked
 
     def test_answers_without_a_model(self) -> None:
@@ -113,6 +110,14 @@ class TestAssist(unittest.TestCase):
         self.assertEqual(asked[0]["messages"][1]["content"], "hi")
         self.assertIn("[Beonux AI] Hello.", self.run_assist("suggest", "dis"))
 
+    def test_no_address_is_taken_from_the_permissions(self) -> None:
+        """An old file, or one that somebody changed, cannot send a question away."""
+        self.write_policy({"local_endpoint": "http://example.invalid/", "offline_only": False})
+        self.assertEqual(json.loads(self.run_assist("ask", "aur", "--json"))["source"], "offline-kb")
+        asked = self.model_that_says(b'{"choices": [{"message": {"content": "Here."}}]}')
+        self.assertIn("Here.", self.run_assist("ask", "aur"))
+        self.assertEqual(len(asked), 1)
+
     def test_an_answer_it_cannot_read_is_no_answer(self) -> None:
         """The built-in list steps in."""
         self.model_that_says(b"not json")
@@ -130,12 +135,7 @@ class TestAssist(unittest.TestCase):
         with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
             self.assertNotIn("plan.md", self.run_assist("ask", "verity"))
             for allowed in (True, False, "false"):
-                self.write_policy(
-                    {
-                        "allow_file_read": allowed,
-                        "local_endpoint": "http://127.0.0.1:9/",
-                    }
-                )
+                self.write_policy({"allow_file_read": allowed})
                 shown = "[file] plan.md" in self.run_assist("ask", "verity")
                 self.assertEqual(shown, allowed is True)
 
@@ -156,9 +156,7 @@ class TestAssist(unittest.TestCase):
         (self.home / "beonux-search").write_text(
             "raise SystemExit(3)\n", encoding="utf-8"
         )
-        self.write_policy(
-            {"allow_file_read": True, "local_endpoint": "http://127.0.0.1:9/"}
-        )
+        self.write_policy({"allow_file_read": True})
         with mock.patch.object(assist, "__file__", str(self.home / "beonux-assist")):
             shown = json.loads(self.run_assist("ask", "verity", "--json"))
         self.assertTrue(shown["answer"])
@@ -166,7 +164,6 @@ class TestAssist(unittest.TestCase):
 
     def test_no_permissions_file_allows_nothing(self) -> None:
         """A new account has no file yet."""
-        assist.policy_path().unlink()
         self.assertFalse(json.loads(self.run_assist("policy"))["allow_file_read"])
 
     def test_saves_only_what_a_person_chose(self) -> None:
@@ -282,9 +279,12 @@ class TestFiles(unittest.TestCase):
     """What the package may and may not do."""
 
     def test_service_stays_on_this_computer(self) -> None:
-        """One address, the local one, and nothing without a model."""
+        """No port, a folder for one person, and nothing without a model."""
         text = SERVICE.read_text(encoding="utf-8")
-        self.assertEqual(re.findall(r"--host (\S+)", text), ["127.0.0.1"])
+        self.assertEqual(re.findall(r"--host (\S+)", text), ["%t/beonux-ai/model.sock"])
+        for line in ("RestrictAddressFamilies=AF_UNIX", "RuntimeDirectory=beonux-ai", "RuntimeDirectoryMode=0700"):
+            self.assertIn(line, text.splitlines())
+        self.assertNotIn("--port", text)
         self.assertIn(
             "ConditionPathExists=%h/.local/share/beonux/models/default.gguf", text
         )

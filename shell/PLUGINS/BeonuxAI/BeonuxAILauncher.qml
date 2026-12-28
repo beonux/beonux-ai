@@ -9,6 +9,7 @@ Item {
     property var pluginService: null
     property string trigger: "?"
     property string lastQuery: ""
+    property string asked: ""
     property string aiAnswer: ""
     property var searchHits: []
 
@@ -17,8 +18,12 @@ Item {
     Process {
         id: assistProc
         running: false
+        onExited: if (root.asked !== root.lastQuery && !settled.running) root.ask()
         stdout: StdioCollector {
             onStreamFinished: {
+                // The question changed meanwhile, so this answers another one.
+                if (root.asked !== root.lastQuery)
+                    return
                 try {
                     const parsed = JSON.parse(this.text)
                     root.aiAnswer = parsed.answer || ""
@@ -40,8 +45,25 @@ Item {
     function queryAssistant(q) {
         if (!q || q === root.lastQuery) return
         root.lastQuery = q
-        assistProc.command = ["beonux-assist", "ask", "--json", q]
+        settled.restart()
+    }
+
+    // The model takes seconds, so it hears a question once nobody types any
+    // more, and one question at a time.
+    function ask() {
+        if (assistProc.running) {
+            assistProc.signal(15)
+            return
+        }
+        root.asked = root.lastQuery
+        assistProc.command = ["beonux-assist", "ask", "--json", "--", root.asked]
         assistProc.running = true
+    }
+
+    Timer {
+        id: settled
+        interval: 500
+        onTriggered: root.ask()
     }
 
     function getItems(query) {
