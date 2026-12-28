@@ -11,6 +11,7 @@ check:
 	@python3 -m py_compile usr/bin/beonux-assist scripts/*.py fuzz/*.py
 	@bash -n scripts/bench.sh PKGBUILD
 	@python3 -m json.tool shell/PLUGINS/BeonuxAI/plugin.json >/dev/null
+	@python3 -m json.tool shell/PLUGINS/BeonuxAI/translations/fr.json >/dev/null
 	@echo "[check] beonux-ai checks passed."
 
 test: check
@@ -22,7 +23,9 @@ install:
 	@install -m0755 usr/bin/beonux-assist "$(DESTDIR)/usr/bin/"
 	@install -m0644 usr/lib/systemd/user/beonux-ai.service "$(DESTDIR)/usr/lib/systemd/user/"
 	@install -m0644 usr/share/applications/beonux-ai-setup.desktop "$(DESTDIR)/usr/share/applications/"
-	@install -m0644 shell/PLUGINS/BeonuxAI/* "$(PLUGINS)/BeonuxAI/"
+	@install -m0644 shell/PLUGINS/BeonuxAI/*.* "$(PLUGINS)/BeonuxAI/"
+	@install -d "$(PLUGINS)/BeonuxAI/translations"
+	@install -m0644 shell/PLUGINS/BeonuxAI/translations/*.json "$(PLUGINS)/BeonuxAI/translations/"
 
 verify-install:
 	@stage="$$(mktemp -d)" && trap 'rm -rf "$$stage"' EXIT && \
@@ -31,7 +34,7 @@ verify-install:
 		test -s "$$stage/usr/lib/systemd/user/beonux-ai.service" && \
 		test -s "$$stage/usr/share/applications/beonux-ai-setup.desktop" && \
 		test -s "$$stage/usr/lib/beonux-shell/PLUGINS/BeonuxAI/plugin.json" && \
-		test "$$(find "$$stage" -type f | wc -l | tr -d ' ')" = 6 && \
+		test "$$(find "$$stage" -type f | wc -l | tr -d ' ')" = 7 && \
 		echo "[verify-install] Staged install verified."
 
 coverage:

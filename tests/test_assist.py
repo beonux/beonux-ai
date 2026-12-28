@@ -314,7 +314,7 @@ class TestFiles(unittest.TestCase):
         shown = re.findall(r"^(?:Name|Comment)=(.*)$", entry, re.MULTILINE)
         for path in (ROOT / "shell/PLUGINS/BeonuxAI").glob("*.qml"):
             shown += re.findall(
-                r'\b(?:name|comment|text|placeholderText): "([^"]+)"',
+                r'(?:\btext: |trFor\("beonuxAI", )"([^"]+)"',
                 path.read_text(encoding="utf-8"),
             )
         self.assertGreater(len(shown), 8)
@@ -324,6 +324,23 @@ class TestFiles(unittest.TestCase):
                 r"(?i)qwen|gguf|sha-256|offline ai|local ai|\.service|assistant|dm-verity",
             )
         self.assertIn("Set Up Beonux AI", shown)
+
+    def test_every_text_is_french_too(self) -> None:
+        """The launcher and the page of permissions, in the words that the shell looks up."""
+        folder = ROOT / "shell/PLUGINS/BeonuxAI"
+        french = json.loads(
+            (folder / "translations/fr.json").read_text(encoding="utf-8")
+        )
+        used = set()
+        for path in folder.glob("*.qml"):
+            page = path.read_text(encoding="utf-8")
+            used |= set(re.findall(r'trFor\("beonuxAI", "([^"]+)"\)', page))
+            bare = r'\b(?:name|comment|text|placeholderText): "([^"]+)"'
+            self.assertLessEqual(set(re.findall(bare, page)), {"Beonux AI"})
+        self.assertEqual(used, set(french))
+        for text, translated in french.items():
+            self.assertEqual(text.count("%1"), translated[text].count("%1"))
+            self.assertNotEqual(text, translated[text])
 
     def test_permissions_page_starts_from_the_saved_choice(self) -> None:
         """A box that always starts ticked tells people that files are read when they are not."""

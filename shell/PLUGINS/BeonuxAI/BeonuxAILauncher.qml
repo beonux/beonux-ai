@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Common
 import qs.Services
 
 Item {
@@ -79,7 +80,7 @@ Item {
                     items.push({
                         name: String(val),
                         icon: "material:calculate",
-                        comment: "Result of " + expr + ". Select to copy.",
+                        comment: I18n.trFor("beonuxAI", "Result of %1. Select to copy.").arg(expr),
                         action: "copy:" + String(val),
                         categories: ["Beonux AI"]
                     })
@@ -89,38 +90,39 @@ Item {
 
         // Natural-language system controls
         const ql = q.toLowerCase()
-        if (!q || ql.includes("dark") || ql.includes("theme") || ql.includes("dusk")) {
+        const says = text => ql.length > 1 && I18n.trFor("beonuxAI", text).toLowerCase().includes(ql)
+        if (!q || says("Switch to Dark Mode") || ql.includes("dark") || ql.includes("theme") || ql.includes("dusk")) {
             items.push({
-                name: "Switch to Dark Mode",
+                name: I18n.trFor("beonuxAI", "Switch to Dark Mode"),
                 icon: "material:dark_mode",
-                comment: "Use the Dusk colours everywhere",
+                comment: I18n.trFor("beonuxAI", "Use the Dusk colours everywhere"),
                 action: "exec:dms ipc call theme dark",
                 categories: ["Beonux AI"]
             })
         }
-        if (!q || ql.includes("light") || ql.includes("porcelain") || ql.includes("theme")) {
+        if (!q || says("Switch to Light Mode") || ql.includes("light") || ql.includes("porcelain") || ql.includes("theme")) {
             items.push({
-                name: "Switch to Light Mode",
+                name: I18n.trFor("beonuxAI", "Switch to Light Mode"),
                 icon: "material:light_mode",
-                comment: "Use the Porcelain colours everywhere",
+                comment: I18n.trFor("beonuxAI", "Use the Porcelain colours everywhere"),
                 action: "exec:dms ipc call theme light",
                 categories: ["Beonux AI"]
             })
         }
-        if (!q || ql.includes("setup") || ql.includes("model") || ql.includes("qwen") || ql.includes("download")) {
+        if (!q || says("Set Up Beonux AI") || ql.includes("setup") || ql.includes("model") || ql.includes("qwen") || ql.includes("download")) {
             items.push({
-                name: "Set Up Beonux AI",
+                name: I18n.trFor("beonuxAI", "Set Up Beonux AI"),
                 icon: "material:download",
-                comment: "Download it once (1.12 GB), then use it without the internet",
+                comment: I18n.trFor("beonuxAI", "Download it once (1.12 GB), then use it without the internet"),
                 action: "exec:kitty -e sh -lc 'beonux-assist setup; echo \"\"; read -r _'",
                 categories: ["Beonux AI"]
             })
         }
-        if (!q || ql.includes("status") || ql.includes("verity") || ql.includes("update")) {
+        if (!q || says("Check This System") || ql.includes("status") || ql.includes("verity") || ql.includes("update")) {
             items.push({
-                name: "Check This System",
+                name: I18n.trFor("beonuxAI", "Check This System"),
                 icon: "material:verified_user",
-                comment: "See the version and whether the system files are intact",
+                comment: I18n.trFor("beonuxAI", "See the version and whether the system files are intact"),
                 action: "exec:kitty -e sh -lc 'beonux-ctl status; read -r _'",
                 categories: ["Beonux AI"]
             })
@@ -132,7 +134,7 @@ Item {
                 items.unshift({
                     name: root.aiAnswer,
                     icon: "material:auto_awesome",
-                    comment: "Answer from Beonux AI. Select to copy.",
+                    comment: I18n.trFor("beonuxAI", "Answer from Beonux AI. Select to copy."),
                     action: "copy:" + root.aiAnswer,
                     categories: ["Beonux AI"]
                 })
@@ -154,7 +156,7 @@ Item {
         if (!item || !item.action) return
         if (item.action.startsWith("copy:")) {
             Quickshell.execDetached(["wl-copy", item.action.slice(5)])
-            ToastService.showInfo("Copied to clipboard")
+            ToastService.showInfo(I18n.trFor("beonuxAI", "Copied to clipboard"))
         } else if (item.action.startsWith("exec:")) {
             Quickshell.execDetached(["sh", "-lc", item.action.slice(5)])
         }
