@@ -12,9 +12,13 @@ Item {
     property string lastQuery: ""
     property string asked: ""
     property string aiAnswer: ""
+    // The question that the answer belongs to.
+    property string answered: ""
+    // What the launcher says while there is no answer yet.
+    readonly property string waiting: lastQuery !== answered ? I18n.trFor("beonuxAI", "Beonux AI looks for an answer.") : ""
+    // The launcher shows this in full above its rows, which hold one line each.
+    readonly property string answer: lastQuery === answered ? aiAnswer : ""
     property var searchHits: []
-
-    signal itemsChanged()
 
     Process {
         id: assistProc
@@ -32,7 +36,9 @@ Item {
                 } catch (e) {
                     root.aiAnswer = this.text.trim()
                 }
-                root.itemsChanged()
+                root.answered = root.asked
+                // The launcher asks for the items once per question, and again when it is told.
+                root.pluginService?.requestLauncherUpdate("beonuxAI")
             }
         }
     }
@@ -130,16 +136,17 @@ Item {
 
         if (q.length >= 2 && !q.startsWith("=")) {
             queryAssistant(q)
-            if (root.aiAnswer) {
+            const ready = root.answered === q
+            if (ready && root.aiAnswer) {
                 items.unshift({
-                    name: root.aiAnswer,
-                    icon: "material:auto_awesome",
-                    comment: I18n.trFor("beonuxAI", "Answer from Beonux AI. Select to copy."),
+                    name: I18n.trFor("beonuxAI", "Copy this answer"),
+                    icon: "material:content_copy",
+                    comment: I18n.trFor("beonuxAI", "Answer from Beonux AI"),
                     action: "copy:" + root.aiAnswer,
                     categories: ["Beonux AI"]
                 })
             }
-            for (const hit of root.searchHits) {
+            for (const hit of ready ? root.searchHits : []) {
                 items.push({
                     name: hit.title || "",
                     icon: hit.kind === "app" ? "material:apps" : "material:description",
@@ -149,7 +156,8 @@ Item {
                 })
             }
         }
-        return items
+        // The launcher leaves out what does not hold the words of the question, and an answer seldom does.
+        return items.map((item, at) => Object.assign(item, { _preScored: 1000 - at }))
     }
 
     function executeItem(item) {

@@ -213,6 +213,17 @@ class TestAssist(unittest.TestCase):
         for question in ("write an email to my boss", "17 times 23", "how do you say hello in french", "écris un poème"):
             self.assertIsNone(assist.from_the_sheet(question), question)
 
+    def test_a_word_of_both_languages_is_in_that_of_the_computer(self) -> None:
+        """"internet" on a French computer was answered in English."""
+        for language, question, answer in (
+            ("fr_FR.UTF-8", "internet", "Ouvrez"),
+            ("fr_FR.UTF-8", "how do i connect to the internet", "Open"),
+            ("C.UTF-8", "internet", "Open"),
+            ("C.UTF-8", "comment connecter le wifi", "Ouvrez"),
+        ):
+            with self.subTest(question=question), mock.patch.dict(os.environ, {"LC_ALL": language}):
+                self.assertTrue(assist.from_the_sheet(question)[0].startswith(answer))
+
     def test_no_model_promises_what_happens_with_data(self) -> None:
         """It said that nothing is sent. The weather, the time and new versions are asked for."""
         asked = self.model_that_says(b'{"choices": [{"message": {"content": "Nothing is sent."}}]}')
@@ -554,6 +565,16 @@ class TestFiles(unittest.TestCase):
         for text, translated in french.items():
             self.assertEqual(text.count("%1"), translated[text].count("%1"))
             self.assertNotEqual(text, translated[text])
+
+    def test_the_launcher_shows_the_answer_when_it_comes(self) -> None:
+        """It told a signal that nobody hears: the answer stood there only after one more letter."""
+        page = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAILauncher.qml").read_text(encoding="utf-8")
+        self.assertIn('root.pluginService?.requestLauncherUpdate("beonuxAI")', page)
+        self.assertNotIn("itemsChanged", page)
+        self.assertIn("const ready = root.answered === q", page)
+        self.assertIn("if (ready && root.aiAnswer)", page)
+        # The launcher left it out unless it held the words of the question.
+        self.assertIn("_preScored: 1000 - at", page)
 
     def test_permissions_page_starts_from_the_saved_choice(self) -> None:
         """A box that always starts ticked tells people that files are read when they are not."""

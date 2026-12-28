@@ -2,14 +2,20 @@
   "A folder to leave out, such as ~/Private": {
     "A folder to leave out, such as ~/Private": "Un dossier à exclure, par exemple ~/Privé"
   },
-  "Answer from Beonux AI. Select to copy.": {
-    "Answer from Beonux AI. Select to copy.": "Réponse de Beonux AI. Sélectionnez-la pour la copier."
+  "Answer from Beonux AI": {
+    "Answer from Beonux AI": "Réponse de Beonux AI"
+  },
+  "Beonux AI looks for an answer.": {
+    "Beonux AI looks for an answer.": "Beonux AI cherche une réponse."
   },
   "Check This System": {
     "Check This System": "Vérifier ce système"
   },
   "Copied to clipboard": {
     "Copied to clipboard": "Copié dans le presse-papiers"
+  },
+  "Copy this answer": {
+    "Copy this answer": "Copier cette réponse"
   },
   "Download it once (1.12 GB), then use it without the internet": {
     "Download it once (1.12 GB), then use it without the internet": "Un seul téléchargement (1,12 Go), puis sans Internet"

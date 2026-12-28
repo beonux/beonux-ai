@@ -77,6 +77,7 @@ NOT_HERE = re.compile(
 )
 HOW = {"how", "where", "can", "comment", "ou", "puis", "peux"}
 FRENCH = set("comment ou est le la les un une des du mon ma mes je puis peux mettre faire quel quelle au avec".split())
+ENGLISH = set("how where is the my can do does what why when turn i".split())
 KEYS = {
     "en": {"Mod": "Super", "Ctrl": "Control", "Return": "Enter", "BracketLeft": "[", "BracketRight": "]", "Print": "Print Screen"},
     "fr": {
@@ -158,12 +159,18 @@ def covers(phrase: str, asked: list[str]) -> set[str]:
     return hit
 
 
+def asked_in(question: str) -> str:
+    """The language of the question. One that could be either, such as "internet", is in that of the computer."""
+    typed = set(split(question))
+    return "fr" if FRENCH & typed else "en" if ENGLISH & typed else own_language()
+
+
 def from_the_sheet(question: str) -> tuple[str, bool] | None:
     """What the sheet says to this question, and whether it is all that was asked."""
     said = meant(question)
     asked = [word for word in said if word not in FILLER] or said
     keys, best = shortcuts(), (0, False, "", "")
-    spoken_here = "fr" if FRENCH & set(split(question)) else "en"
+    spoken_here = asked_in(question)
     for fact in json.loads((SHARE / "ai/help.json").read_text(encoding="utf-8")):
         names = fact.get("keys", [])
         if any(name not in keys for name in names):

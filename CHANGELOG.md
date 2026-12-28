@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The launcher shows an answer in full as soon as it is there, and never under another question. Before, it left out every answer that did not hold the words of the question.
+- A question of one word that exists in both languages is answered in that of the computer.
 - The assistant knows more of what people ask: who can read what they type, advertising, brightness, sound, downloads, the calendar. It says so when Beonux has something not yet, such as an alarm.
 - Find a fact also when a person uses another word for the same thing, such as program for app or quit for close.
 - Answer from the sheet what happens with a person's data, and say which servers are asked. The model promised that nothing is sent.
