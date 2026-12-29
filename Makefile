@@ -20,12 +20,12 @@ test: check
 	@$(MAKE) verify-install
 
 install:
-	@install -d "$(DESTDIR)/usr/bin" "$(DESTDIR)/usr/lib/systemd/user" "$(DESTDIR)/usr/share/applications" "$(PLUGINS)/BeonuxAI"
+	@install -d "$(DESTDIR)/usr/bin" "$(DESTDIR)/usr/lib/systemd/user" "$(DESTDIR)/usr/share/applications" "$(DESTDIR)/usr/share/beonux/ai" "$(PLUGINS)/BeonuxAI"
 	@install -m0755 usr/bin/beonux-assist "$(DESTDIR)/usr/bin/"
 	@install -m0644 usr/lib/systemd/user/beonux-ai.service "$(DESTDIR)/usr/lib/systemd/user/"
 	@install -m0644 usr/share/applications/beonux-ai-setup.desktop "$(DESTDIR)/usr/share/applications/"
 	@install -m0644 shell/PLUGINS/BeonuxAI/*.* "$(PLUGINS)/BeonuxAI/"
-	@install -Dm0644 usr/share/beonux/ai/help.json "$(DESTDIR)/usr/share/beonux/ai/help.json"
+	@install -m0644 usr/share/beonux/ai/help.json "$(DESTDIR)/usr/share/beonux/ai/"
 	@install -d "$(PLUGINS)/BeonuxAI/translations"
 	@install -m0644 shell/PLUGINS/BeonuxAI/translations/*.json "$(PLUGINS)/BeonuxAI/translations/"
 
