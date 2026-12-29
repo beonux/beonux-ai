@@ -73,6 +73,7 @@ Item {
         onTriggered: root.ask()
     }
 
+    // Name asked for by the launcher of the shell
     function getItems(query) {
         const q = (query || "").trim()
         const items = []

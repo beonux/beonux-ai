@@ -373,7 +373,7 @@ class TestAssist(unittest.TestCase):
         self.write_policy({"allow_command_suggest": False})
         self.assertEqual(self.run_assist("suggest", "distrobox", "--json"), "")
 
-    def test_keeps_permissions(self) -> None:
+    def test_a_choice_of_permissions_is_saved(self) -> None:
         """A choice is saved and read again."""
         self.run_assist(
             "policy",
@@ -540,7 +540,7 @@ class TestFiles(unittest.TestCase):
         # The whole line is the path. With more after it the model never started (F276).
         self.assertIn("ConditionPathExists=%h/.local/share/beonux/models/default.gguf", text.splitlines())
 
-    def test_one_name(self) -> None:
+    def test_people_see_only_the_name_beonux_ai(self) -> None:
         """People see Beonux AI, and no name of a model, a file format or a service."""
         entry = (ROOT / "usr/share/applications/beonux-ai-setup.desktop").read_text(encoding="utf-8")
         shown = re.findall(r"^(?:Name|Comment)=(.*)$", entry, re.MULTILINE)
