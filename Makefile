@@ -9,6 +9,7 @@ check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
 	@python3 scripts/check-name.py
+	@python3 scripts/check_names.py
 	@python3 -m py_compile usr/bin/beonux-assist scripts/*.py fuzz/*.py
 	@bash -n scripts/bench.sh PKGBUILD
 	@python3 -m json.tool shell/PLUGINS/BeonuxAI/plugin.json >/dev/null
