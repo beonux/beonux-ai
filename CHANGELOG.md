@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The launcher shows an answer in full as soon as it is there, and never under another question. Before, it left out every answer that did not hold the words of the question.
 - A question of one word that exists in both languages is answered in that of the computer.
 - The assistant knows more of what people ask: who can read what they type, advertising, brightness, sound, downloads, the calendar. It says so when Beonux has something not yet, such as an alarm.

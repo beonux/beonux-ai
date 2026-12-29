@@ -47,6 +47,18 @@ jobs:
       - run: make bench
       - run: make telemetry
 
+  french:
+    name: French
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the check of beonux-i18n
+        run: cargo install --locked --git https://github.com/beonux/beonux-i18n --rev 94cb00fda4decb9b42efc8e5211ca5d1d852262e beonux-i18n
+      - run: beonux-i18n check shell/PLUGINS/BeonuxAI/translations/fr.json
+
   python:
     name: Python lint (ruff)
     runs-on: ubuntu-24.04
