@@ -41,7 +41,7 @@ TOOLS = [
             "the person has less on show. largest is the longest side in pixels, for example 1568, which is usual; take 800 when "
             "only the layout matters. Returns the image with its number, width and height. At the first call Beonux asks the "
             "person, and the call waits up to 60 seconds. It fails with a sentence that says why: the person said no or "
-            "pressed Stop, the screen is locked, agents are turned off in System Settings, or no such window is open."
+            "pressed Stop, the screen is locked, agents are turned off in System Settings, on the page Privacy & security, or no such window is open."
         ),
         "inputSchema": {
             "type": "object",

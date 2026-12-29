@@ -18,7 +18,7 @@ LONGEST_LINE = 2**20
 
 SAID_NO = "The person said no. Do not ask again. They can allow it later by starting beonux-agent again."
 TOLD = {
-    "off": "Agents may not see this screen. The person can allow it in System Settings. Tell them, and do not try again before they answer.",
+    "off": "Agents may not see this screen. The person can allow it in System Settings, on the page Privacy & security. Tell them, and do not try again before they answer.",
     "refused": SAID_NO,
     "stopped": "The person pressed Stop. Do not go on. They can allow it later by starting beonux-agent again.",
     "asking": "The person has not answered the question on the screen yet. Tell them that it waits for them.",
