@@ -968,7 +968,11 @@
     "who reads",
     "who sees",
     "send questions",
-    "my questions"
+    "my questions",
+    "what does beonux send",
+    "what does computer send",
+    "which servers",
+    "is beonux private"
    ],
    "fr": [
     "envoyer donnees",
@@ -986,7 +990,12 @@
     "qui peut voir",
     "envoyer questions",
     "envoie questions",
-    "mes questions"
+    "mes questions",
+    "que beonux envoie",
+    "que ordinateur envoie",
+    "beonux me suit",
+    "quels serveurs",
+    "beonux est prive"
    ]
   },
   "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, open-meteo.com for the weather, GitHub for a new version of Beonux, Flathub and usebazaar.org for apps when Bazaar is open, and ip-api.com for your place if you turn automatic location on. Each of them sees your internet address. What you ask me stays on this computer. Apps and websites have rules of their own.",

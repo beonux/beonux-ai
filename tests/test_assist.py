@@ -231,6 +231,12 @@ class TestAssist(unittest.TestCase):
             self.assertIn("open-meteo.com", self.run_assist("ask", question))
         self.assertIn("quelques serveurs", self.run_assist("ask", "Est-ce que Beonux envoie mes données à quelqu'un ?"))
         self.assertEqual(asked, [])
+        for question in ("What does Beonux send over the internet?", "What does this computer send?", "Which servers does Beonux contact?",
+                         "Is Beonux private?", "Est-ce que Beonux me suit ?", "Qu’est-ce que Beonux envoie sur Internet ?",
+                         "Quels serveurs contacte Beonux ?", "Beonux est-il privé ?"):
+            self.assertIn("open-meteo.com", (assist.from_the_sheet(question) or [""])[0], question)
+        for question in ("How do I send a file with Beonux?", "Comment envoyer un fichier avec Beonux ?", "Beonux a-t-il une suite pour le bureau ?"):
+            self.assertNotIn("open-meteo.com", (assist.from_the_sheet(question) or [""])[0], question)
 
     def test_a_menu_that_only_other_computers_have_is_not_shown(self) -> None:
         """The model named System Settings > Apps and a button End Task."""
