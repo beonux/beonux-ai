@@ -1,0 +1,4 @@
+d{"BeonuxAgentState": {"state": "ended", "why": "refused"}}
+{"Ok": {"Windows": []}}
+{"Err": "paused: x"}
+{"Err": "off"}

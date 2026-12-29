@@ -5,6 +5,7 @@
 | Command | `usr/bin/beonux-assist` | Answers a question, suggests commands, keeps the permissions, downloads the model |
 | Service | `usr/lib/systemd/user/beonux-ai.service` | Runs `llama-server` with the model for one person, on the socket `$XDG_RUNTIME_DIR/beonux-ai/model.sock` |
 | Plugin | `shell/PLUGINS/BeonuxAI` | Shows answers in the search panel of the Beonux shell |
+| Door for agents | `usr/bin/beonux-agent`, `usr/lib/beonux-ai/beonux_agent` | Lets an agent that the person starts see the screen, over the Model Context Protocol |
 | Setup entry | `usr/share/applications/beonux-ai-setup.desktop` | Starts the download from the launcher |
 
 ## Data
@@ -15,6 +16,19 @@
 | Permissions | `~/.config/beonux/ai-policy.json` | until you delete it |
 
 Questions and answers are not saved.
+
+## The door for agents
+
+An agent starts `beonux-agent` and speaks with it over its input and output, one JSON message in each line. It understands the protocol of 2026-07-28 and the four versions before it.
+
+| Part | What it does |
+| :--- | :--- |
+| `server.py` | Reads the messages, at most 64 KiB each, and answers one call after another; up to 8 wait |
+| `tools.py` | The three tools: `take_picture`, `list_windows` and `end_control` |
+| `desktop.py` | Asks the window manager on the socket in `NIRI_SOCKET`, and keeps what the person answered |
+| `picture.py` | Reads the picture of the window manager, deletes its file and packs it as a small PNG |
+
+The window manager asks the person, shows Stop and takes the picture. The permission belongs to the connection, so it ends with the program. The first call of an agent waits up to 60 seconds for the person.
 
 ## How it starts
 
@@ -31,3 +45,9 @@ The beonux-core image installs this repository as the package `beonux-ai`. The p
 These are open in the [Beonux plan](https://github.com/beonux/beonux-core/blob/feat/v0.0.1/docs/IMPLEMENTATION-PLAN.md):
 
 - Once the service is enabled it starts at every sign-in and keeps the model in memory.
+
+These are open for `beonux-agent`:
+
+- It was tested against a pretend desktop only. The side of the real one is being made in makiniri.
+- Claude Code and Codex accept it with one command. A conversation through it was not tried yet.
+- It has no Lean proof. It is written in Python, and Anneal reads Rust.

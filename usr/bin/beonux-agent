@@ -1,0 +1,12 @@
+#!/usr/bin/python3 -IB
+"""beonux-agent: lets an agent that you start, such as Claude Code, see your screen when you allow it."""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/beonux-ai"))
+
+from beonux_agent.server import main  # noqa: E402
+
+if __name__ == "__main__":
+    main()
