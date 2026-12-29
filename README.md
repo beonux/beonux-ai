@@ -76,10 +76,10 @@ The command needs Python 3.9 or later and nothing else. Answers from the model a
 
 ## Quick Start
 
-Ask something the built-in list knows. This needs no model:
+Ask how to do something. Answers about Beonux come from a sheet of facts and need no model:
 
 ```sh
-python3 usr/bin/beonux-assist ask "verity"
+python3 usr/bin/beonux-assist ask "How do I install an app?"
 ```
 
 On Beonux, this asks first, then downloads the model (1.12 GB), checks it and turns the assistant on:
@@ -92,27 +92,33 @@ beonux-assist setup
 
 ## The beonux-ai ecosystem
 
-Start with the [Beonux website](https://beonux.com/) for a desktop tour, or read the [live USB guide](https://github.com/beonux/beonux-iso/blob/main/docs/LIVE-ISO.md) to try it on your hardware.
+Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, or read the [USB guide](https://github.com/beonux/beonux-core/blob/main/docs/LIVE-ISO.md) to try it on your computer.
 
-| Area | Repository | What you’ll find |
-| --- | --- | --- |
-| Discover | [beonux.github.io](https://github.com/beonux/beonux.github.io) | Explore the website and see how the desktop works. |
-| Discover | [beonux-wiki](https://github.com/beonux/beonux-wiki) | Read the handbook, from the first boot to troubleshooting. |
-| Install | [beonux-iso](https://github.com/beonux/beonux-iso) | Build live USB media and try the desktop. |
-| Install | [beonux-core](https://github.com/beonux/beonux-core) | Inspect the CachyOS image, CPU profiles and verified system files. |
-| Install | [beonux-calamares](https://github.com/beonux/beonux-calamares) | Find the configuration and themes for the graphical installer. |
-| Desktop | [beonux-plymouth](https://github.com/beonux/beonux-plymouth) | See the Beonux boot splash. |
-| Desktop | [beonux-shell](https://github.com/beonux/beonux-shell) | Explore the panel, launcher and controls for the niri desktop. |
-| Desktop | [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | Follow the scrolling window manager: a Mac app today, and the start of our own for Beonux. |
-| Desktop | [beonux-icons](https://github.com/beonux/beonux-icons) | Browse the icons for the Dusk and Porcelain themes. |
-| Desktop | [beonux-fonts](https://github.com/beonux/beonux-fonts) | Get Beonux Sans, its terminal cut and the language fonts. |
-| Desktop | [beonux-settings](https://github.com/beonux/beonux-settings) | Find the default shortcuts, terminal settings and session configuration. |
-| Desktop | [beonux-ai](https://github.com/beonux/beonux-ai) | Meet the offline assistant, which is off until you turn it on. |
-| System | [beonux-decisions](https://github.com/beonux/beonux-decisions) | Read the yes-or-no rules for updates and rollback, and their proofs. |
-| Maintenance | [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Check for an update, try it once and choose which system to keep. |
-| Maintenance | [beonux-recovery](https://github.com/beonux/beonux-recovery) | Inspect the EFI recovery tools for boot slots and Btrfs snapshots. |
-| Project | [beonux-press](https://github.com/beonux/beonux-press) | Find screenshots, artwork and notes for reviewers. |
-| Project | [.github](https://github.com/beonux/.github) | Visit the organization profile and find the community guidelines. |
+| Component | Purpose | Use case |
+| :--- | :--- | :--- |
+| [beonux.github.io](https://github.com/beonux/beonux.github.io) | The website, beonux.com. | Discover |
+| [beonux-wiki](https://github.com/beonux/beonux-wiki) | The handbook, from the first start to troubleshooting. | Discover |
+| [beonux-typography](https://github.com/beonux/beonux-typography) | How Beonux uses type, as a website in English and French. | Discover |
+| [beonux-core](https://github.com/beonux/beonux-core) | The system image, its installer and its image tests. | Install |
+| [beonux-iso](https://github.com/beonux/beonux-iso) | The earlier builder of a live USB key. beonux-core replaces it. | Install |
+| [beonux-calamares](https://github.com/beonux/beonux-calamares) | The earlier graphical installer. beonux-core replaces it. | Install |
+| [beonux-shell](https://github.com/beonux/beonux-shell) | The top bar, dock, launcher, control centre and lock screen. | Desktop |
+| [beonux-makiniri](https://github.com/beonux/beonux-makiniri) | The window manager of Beonux, and a Mac app with the same layout. | Desktop |
+| [beonux-settings](https://github.com/beonux/beonux-settings) | System Settings, and the defaults of the desktop. | Desktop |
+| [beonux-ai](https://github.com/beonux/beonux-ai) | The offline assistant, off until you turn it on. | Desktop |
+| [beonux-fonts](https://github.com/beonux/beonux-fonts) | Beonux Sans, its terminal cut, and fonts for other languages. | Desktop |
+| [beonux-icons](https://github.com/beonux/beonux-icons) | The icons, for light and dark. | Desktop |
+| [beonux-plymouth](https://github.com/beonux/beonux-plymouth) | The picture while the computer starts. | Desktop |
+| [beonux-common](https://github.com/beonux/beonux-common) | The code that the Beonux apps share. In preparation. | Apps |
+| [beonux-preview](https://github.com/beonux/beonux-preview) | Pictures and PDF files. In preparation. | Apps |
+| [beonux-video](https://github.com/beonux/beonux-video) | Videos. In preparation. | Apps |
+| [beonux-music](https://github.com/beonux/beonux-music) | Music. In preparation. | Apps |
+| [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
+| [beonux-decisions](https://github.com/beonux/beonux-decisions) | The rules for updates and for going back, with their proofs. | System |
+| [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Updates: look for one, try it, keep it or go back. | Maintenance |
+| [beonux-recovery](https://github.com/beonux/beonux-recovery) | Tools that repair a computer that does not start. | Maintenance |
+| [beonux-press](https://github.com/beonux/beonux-press) | Pictures, artwork and facts for reviewers. | Project |
+| [.github](https://github.com/beonux/.github) | The page of the organisation and the rules of the community. | Project |
 
 ---
 
@@ -120,7 +126,8 @@ Start with the [Beonux website](https://beonux.com/) for a desktop tour, or read
 
 | Area | Capability | Status |
 | :--- | :--- | :--- |
-| Questions | Answer from the local model, or from a short built-in list without it | The list is tested |
+| Questions about Beonux | Answer from a sheet of facts in English and French, with the keys that the desktop uses. When only a part of a question is known, it says that it is not sure | Every phrase of the sheet is tested |
+| Other questions | Answer from the local model, which can be wrong | The words around it are tested, its answers are not |
 | Terminal | Suggest a command with Shift + Tab | Tested without a model |
 | Permissions | Turn off reading files or suggestions, and leave out folders | Tested |
 | Model | Refuse a download whose SHA-256 differs | Tested |
@@ -211,7 +218,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Security
 
-The model listens on `127.0.0.1` only, so other computers cannot reach it. Other programs on your computer can. The [threat model](docs/THREAT_MODEL.md) lists what is still open.
+The model listens on a socket that only you can open, and on no port. No other computer, person or web page can reach it. The [threat model](docs/THREAT_MODEL.md) lists what is still open.
 
 Report vulnerabilities through the [beonux-ai security policy](SECURITY.md), not in public issues.
 

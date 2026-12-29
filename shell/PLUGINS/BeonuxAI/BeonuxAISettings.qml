@@ -38,7 +38,7 @@ Column {
     }
 
     CheckBox {
-        text: "Let Beonux AI and search read files in your home folder"
+        text: I18n.trFor("beonuxAI", "Let Beonux AI and search read files in your home folder")
         checked: root.allowFileRead
         onToggled: {
             root.allowFileRead = checked
@@ -48,7 +48,7 @@ Column {
     }
 
     CheckBox {
-        text: "Let Beonux AI change system settings when you ask"
+        text: I18n.trFor("beonuxAI", "Let Beonux AI change system settings when you ask")
         checked: root.allowSettingsWrite
         onToggled: {
             root.allowSettingsWrite = checked
@@ -61,13 +61,13 @@ Column {
         spacing: 8
         TextField {
             id: exclField
-            placeholderText: "A folder to leave out, such as ~/Private"
+            placeholderText: I18n.trFor("beonuxAI", "A folder to leave out, such as ~/Private")
             width: 260
             text: root.excludedPathInput
             onTextChanged: root.excludedPathInput = text
         }
         Button {
-            text: "Leave Out"
+            text: I18n.trFor("beonuxAI", "Leave Out")
             onClicked: {
                 if (root.excludedPathInput.trim().length > 0) {
                     Quickshell.execDetached(["beonux-assist", "policy", "--exclude", root.excludedPathInput.trim()])

@@ -5,8 +5,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 home=$(mktemp -d)
 trap 'rm -rf "$home"' EXIT
 mkdir -p "$home/beonux"
-echo '{"local_endpoint": "http://127.0.0.1:9/", "allow_file_read": false}' > "$home/beonux/ai-policy.json"
-XDG_CONFIG_HOME="$home" python3 - <<'PY'
+echo '{"allow_file_read": false}' > "$home/beonux/ai-policy.json"
+XDG_CONFIG_HOME="$home" XDG_RUNTIME_DIR="$home" python3 - <<'PY'
 import statistics
 import subprocess
 import time

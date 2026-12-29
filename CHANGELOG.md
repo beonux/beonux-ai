@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- The launcher shows an answer in full as soon as it is there, and never under another question. Before, it left out every answer that did not hold the words of the question.
+- A question of one word that exists in both languages is answered in that of the computer.
+- The assistant knows more of what people ask: who can read what they type, advertising, brightness, sound, downloads, the calendar. It says so when Beonux has something not yet, such as an alarm.
+- Find a fact also when a person uses another word for the same thing, such as program for app or quit for close.
+- Answer from the sheet what happens with a person's data, and say which servers are asked. The model promised that nothing is sent.
+- Do not show an answer that names a menu or a button which Beonux does not have.
+- Go on with a download after the connection was lost, up to four more times, and say so when the address could not be found.
+- Answer questions about using Beonux from a sheet of facts in English and French, with the keys of the desktop. The model invented them.
+- Say how far the download is, and that Beonux AI is ready. The set-up speaks French.
+- Show answers without the signs of Markdown.
+- The window of the set-up stays until its last words are read. A terminal shows whole words at its edge.
 - Move the assistant here from beonux-settings and beonux-shell: `beonux-assist`, `beonux-ai.service`, the setup entry, the addresses for terminal tools and the BeonuxAI plugin. Nothing in them changed in the move.
 - Add tests that cover the whole command, a fuzz target for the permissions file, a benchmark and the package recipe.
 - Call the assistant Beonux, and Beonux AI where it could be confused with the system. Say what happened and what to do when a download fails.

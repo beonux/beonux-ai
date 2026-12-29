@@ -4,7 +4,13 @@ ConditionPathExists=%h/.local/share/beonux/models/default.gguf
 After=default.target
 
 [Service]
-ExecStart=/usr/bin/llama-server --host 127.0.0.1 --port 11434 -m %h/.local/share/beonux/models/default.gguf
+# A socket that only this person can open, and no port. The program could not open one either.
+RuntimeDirectory=beonux-ai
+RuntimeDirectoryMode=0700
+RestrictAddressFamilies=AF_UNIX
+# Room for one talk at a time, of 4096 pieces of words. Without this it keeps room for four long ones.
+# Five minutes after the last question the model leaves the memory. The next question brings it back.
+ExecStart=/usr/bin/llama-server --host %t/beonux-ai/model.sock -m %h/.local/share/beonux/models/default.gguf -c 4096 -np 1 --sleep-idle-seconds 300
 Restart=on-failure
 RestartSec=5
 

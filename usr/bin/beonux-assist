@@ -4,15 +4,33 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
+import http.client
 import json
 import os
+import re
+import shutil
+import socket
 import subprocess
+import sys
+import textwrap
+import time
+import unicodedata
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 MODEL_URL = "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 MODEL_SHA256 = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+
+# Seconds to wait for the model: a person at the prompt waits less than one who asked something.
+SOON, LONG = 2.5, 60
+# The model says this while it is read into memory, some seconds after each sign-in. PAUSE is the time to the next try.
+LOADING, PAUSE = 503, 0.5
+# The seconds before each further try of the download, and two answers of a server.
+TRIES = (5, 15, 30, 60)
+PARTIAL, SERVER_FAULT = 206, 500
 
 SUGGESTIONS = [
     ("beonux-ctl status", "Show OS version, active A/B slot, dm-verity, and security posture"),
@@ -27,15 +45,179 @@ SUGGESTIONS = [
     ("journalctl -p 3 -xb", "Show errors from the current boot"),
 ]
 
-KNOWLEDGE_BASE = {
-    "port": "Beonux ships with zero listening network ports by default. Verify with: ss -tulnp",
-    "update": "Beonux uses atomic A/B updates via systemd-sysupdate and beonux-health.service auto-rollback. Run: beonux-ctl update",
-    "appimage": "Drop portable .AppImage files into ~/Applications (chmod +x) — they use native XDG user data without modifying /usr.",
-    "aur": "Use Distrobox for full pacman and AUR workflows inside $HOME: distrobox create --name dev --image archlinux:latest",
-    "pacman": "Host /usr is read-only EROFS + dm-verity. Use Distrobox for pacman/AUR or AppImage in ~/Applications for desktop apps.",
-    "verity": "Root /usr is mounted read-only on EROFS with block-level dm-verity verification. Check with: beonux-ctl status",
-    "search": "Share system-wide search across Files, Desktop, Terminal & AI with: beonux-search <query> (exclude paths in ~/.config/beonux/ai-policy.json or .aiignore).",
+# What is true about using Beonux, in each language. Its keys are read from the file the desktop uses,
+# so an answer never names a key that does something else.
+SHARE = Path(__file__).resolve().parents[1] / "share/beonux"
+# Words that say nothing about what is asked.
+FILLER = set(
+    "a about an and at beonux by can computer could d do does for go have how i in is it laptop ll m make me my now of on or "
+    "not open os pc please s should some system t the there this to too turn use using want way what when where which with "
+    "work working works would you your "
+    "au aux avec c ce ces cet cette comment d dans de des du en est et faire fait il j je l la le les m ma mes moi mon "
+    "fonctionne fonctionnent marche marchent n ne on ou ordinateur par pas plus peut peux pour puis qu que quel quelle qui quoi s sa se ses sont sur systeme t un une "
+    "va veux voudrais vous y".split()
+)
+# Words that a person uses for the same thing. The sheet needs only one of them.
+SAME = {
+    **dict.fromkeys(("program", "programs", "software", "programme", "programmes", "logiciel", "logiciels"), "app"),
+    **dict.fromkeys(("quit", "exit", "end", "kill"), "close"),
+    **dict.fromkeys(("uninstall", "delete", "erase"), "remove"),
+    **dict.fromkeys(("larger", "big", "enlarge", "increase"), "bigger"),
+    **dict.fromkeys(("font", "fonts", "letters", "writing"), "text"),
+    **dict.fromkeys(("photo", "photos", "image", "images"), "picture"),
+    **dict.fromkeys(("quitter", "terminer"), "fermer"),
+    **dict.fromkeys(("desinstaller", "enlever", "effacer", "retirer"), "supprimer"),
+    **dict.fromkeys(("agrandir", "augmenter", "grossir"), "grand"),
+    **dict.fromkeys(("police", "lettres", "caracteres"), "texte"),
 }
+# What a model names because other computers have it. Beonux does not.
+NOT_HERE = re.compile(
+    r"(?i)taskbar|barre des tâches|task manager|gestionnaire des tâches|start menu|menu démarrer|"
+    r"end task|control panel|panneau de configuration|app store|(?:settings|paramètres|réglages) *(?:>|→)"
+)
+HOW = {"how", "where", "can", "comment", "ou", "puis", "peux"}
+FRENCH = set("comment ou est le la les un une des du mon ma mes je puis peux mettre faire quel quelle au avec".split())
+ENGLISH = set("how where is the my can do does what why when turn i".split())
+KEYS = {
+    "en": {"Mod": "Super", "Ctrl": "Control", "Return": "Enter", "BracketLeft": "[", "BracketRight": "]", "Print": "Print Screen"},
+    "fr": {
+        "Mod": "Super", "Ctrl": "Contrôle", "Shift": "Maj", "Return": "Entrée", "Space": "Espace", "Escape": "Échap",
+        "Delete": "Suppr", "Tab": "Tab", "Left": "Gauche", "Right": "Droite", "Up": "Haut", "Down": "Bas",
+        "Page_Up": "Page précédente", "Page_Down": "Page suivante", "Print": "Impr. écran",
+    },
+}  # fmt: skip
+UNSURE = {
+    "en": "I am not sure. This is what I know: ",
+    "fr": "Je ne suis pas sûr. Voici ce que je sais : ",
+}
+NO_MODEL = {
+    "en": "I do not know. Ask about using Beonux, or set up Beonux AI in the launcher for other questions.",
+    "fr": "Je ne sais pas. Posez une question sur l’usage de Beonux, ou configurez Beonux AI dans le lanceur pour le reste.",
+}
+NOT_SURE = {
+    "en": "I do not know. Open System Settings and type what you want to change in its search.",
+    "fr": "Je ne sais pas. Ouvrez Paramètres système et tapez dans sa recherche ce que vous voulez changer.",
+}
+FRENCH_SETUP = {
+    "Beonux AI works on this computer, without the internet.": "Beonux AI fonctionne sur cet ordinateur, sans Internet.",
+    "To set it up, 1.12 GB are downloaded once from huggingface.co.": "Pour le configurer, 1,12 Go sont téléchargés une seule fois depuis huggingface.co.",
+    "Download it now? [y/N] ": "Télécharger maintenant ? [o/N] ",
+    "Beonux AI is already downloaded. Turning it on.": "Beonux AI est déjà téléchargé. Activation en cours.",
+    "Nothing was downloaded. You can set up Beonux AI at any time.": "Rien n’a été téléchargé. Vous pouvez configurer Beonux AI à tout moment.",
+    "Downloading Beonux AI (1.12 GB). This can take a few minutes.": "Téléchargement de Beonux AI (1,12 Go). Cela peut prendre quelques minutes.",
+    "The download is complete and correct. Turning on Beonux AI.": "Le téléchargement est complet et correct. Activation de Beonux AI.",
+    "Press Enter to close this window. ": "Appuyez sur Entrée pour fermer cette fenêtre. ",
+    "Beonux AI could not be downloaded. Check your internet connection and free space, then try again.": "Beonux AI n’a pas pu être téléchargé. Vérifiez votre connexion Internet et l’espace libre, puis réessayez.",
+    "The address of the model could not be found. If other sites open, try again in a few minutes.": "L’adresse du modèle est introuvable. Si d’autres sites s’ouvrent, réessayez dans quelques minutes.",
+    "The connection was lost. Trying again.": "La connexion a été coupée. Nouvel essai.",
+    "The download was damaged or changed, so nothing was kept. Try again.": "Le téléchargement était abîmé ou modifié, rien n’a donc été gardé. Réessayez.",
+    "Details:": "Détails :",
+    "Beonux AI is ready. Ask it in the launcher: type ? and your question.": "Beonux AI est prêt. Dans le lanceur, tapez ? puis votre question.",
+}  # fmt: skip
+RULES = (
+    "You are the assistant of Beonux, a Linux desktop, on this computer and offline. Answer in the language of the "
+    "question, in plain text without Markdown, in a few short sentences. You have no instructions about Beonux itself: "
+    "if a question is about using this computer, say that you do not know, and name System Settings. "
+    "Never invent a key, a menu, an app or a command."
+)
+
+
+def split(text: str) -> list[str]:
+    """The words of a text, small and without accents."""
+    bare = unicodedata.normalize("NFD", text.lower())
+    return re.findall(r"[a-z0-9]+", "".join(c for c in bare if not unicodedata.combining(c)))
+
+
+def meant(text: str) -> list[str]:
+    """The words of a text, with one word for each thing."""
+    return [SAME.get(word, word) for word in split(text)]
+
+
+def shortcuts() -> dict[str, str]:
+    """What each shortcut is called in the file of the desktop, and its keys. The first one of a name counts."""
+    found: dict[str, str] = {}
+    config = SHARE / "niri/config.kdl"
+    text = config.read_text(encoding="utf-8") if config.is_file() else ""
+    for keys, title in re.findall(r'(?m)^ +([\w+]+) [^{\n]*hotkey-overlay-title="([^"]+)"', text):
+        found.setdefault(title, keys)
+    return found
+
+
+def spoken(keys: str, language: str) -> str:
+    """The keys as a person reads them."""
+    return "+".join(KEYS[language].get(key, key.replace("_", " ")) for key in keys.split("+"))
+
+
+def covers(phrase: str, asked: list[str]) -> set[str]:
+    """The words of the question that this phrase explains, when all of the phrase is in it."""
+    hit = set()
+    for part in meant(phrase):
+        same = {word for word in asked if word == part or (len(part) > 2 and word.startswith(part))}
+        if not same:
+            return set()
+        hit |= same
+    return hit
+
+
+def asked_in(question: str) -> str:
+    """The language of the question. One that could be either, such as "internet", is in that of the computer."""
+    typed = set(split(question))
+    return "fr" if FRENCH & typed else "en" if ENGLISH & typed else own_language()
+
+
+def from_the_sheet(question: str) -> tuple[str, bool] | None:
+    """What the sheet says to this question, and whether it is all that was asked."""
+    said = meant(question)
+    asked = [word for word in said if word not in FILLER] or said
+    keys, best = shortcuts(), (0, False, "", "")
+    spoken_here = asked_in(question)
+    for fact in json.loads((SHARE / "ai/help.json").read_text(encoding="utf-8")):
+        names = fact.get("keys", [])
+        if any(name not in keys for name in names):
+            continue
+        for language, phrases in fact["when"].items():
+            if fact.get("always") and any(covers(phrase, said) for phrase in phrases):
+                return fact[language], True
+            hits = [covers(phrase, said) & set(asked) for phrase in phrases]
+            most = max(map(len, hits))
+            if (most, language == spoken_here) > best[:2]:
+                text = fact[language].format(*(spoken(keys[name], language) for name in names))
+                best = (most, language == spoken_here, language, text)
+    if not best[0]:
+        return None
+    if best[0] == len(set(asked)):
+        return best[3], True
+    # Half of it, and more than one word, is no chance hit either.
+    near = HOW & set(said) or 2 <= best[0] >= len(set(asked)) / 2
+    return (UNSURE[best[2]] + best[3], False) if near else None
+
+
+def plain(answer: str) -> str:
+    """The words without the signs of Markdown, which the launcher would show."""
+    return re.sub(r"(?m)^```\w*\n?|\*\*|^#+ ", "", answer).replace("`", "").strip()
+
+
+def own_language() -> str:
+    """French when the computer speaks it."""
+    return "fr" if (os.environ.get("LC_ALL") or os.environ.get("LANG", "")).startswith("fr") else "en"
+
+
+def said(text: str) -> str:
+    """A text of the set-up in the language of the computer."""
+    return FRENCH_SETUP[text] if own_language() == "fr" else text
+
+
+def say(text: str, end: str = "\n") -> None:
+    """Print a line of the set-up."""
+    print(said(text), end=end, flush=True)
+
+
+def in_lines(text: str) -> str:
+    """A terminal cuts a long line in the middle of a word, so break it between words. A file gets it whole."""
+    if not sys.stdout.isatty():
+        return text
+    width = shutil.get_terminal_size().columns
+    return "\n".join(textwrap.fill(line, width, break_on_hyphens=False) for line in text.splitlines())
 
 
 def policy_path() -> Path:
@@ -57,35 +239,61 @@ def saved_policy() -> dict | None:
 def load_policy() -> dict:
     """Every permission. Nothing is allowed to read files before a person says so."""
     defaults = {
-        "offline_only": True,
         "allow_file_read": False,
         "allow_settings_write": False,
         "allow_command_suggest": True,
-        "local_endpoint": "http://127.0.0.1:11434/v1/chat/completions",
         "excluded_paths": ["~/.ssh", "~/.gnupg"],
     }
     return defaults | (saved_policy() or {})
 
 
-def query_local_llm(prompt: str, system: str, endpoint: str) -> str | None:
-    """Query a local 127.0.0.1 OpenAI-compatible server (llama-server / ollama) if running."""
-    payload = json.dumps(
-        {
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-            "max_tokens": 220,
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(endpoint, data=payload, headers={"Content-Type": "application/json"})
+def model_socket() -> Path:
+    """Where the model of this person listens. systemd makes the folder, and nobody else may open it."""
+    return Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "beonux-ai" / "model.sock"
+
+
+class ModelConnection(http.client.HTTPConnection):
+    """A line to the model that cannot leave this computer: it has no address."""
+
+    def connect(self) -> None:
+        """Open the socket."""
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(str(model_socket()))
+
+
+def send(question: str, patience: float) -> tuple[int, bytes]:
+    """What the model says to this question, and how it went. Nothing, and 0, when it is not there."""
+    line = ModelConnection("localhost", timeout=patience)
     try:
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            return data["choices"][0]["message"]["content"].strip()
-    except Exception:
+        line.request("POST", "/v1/chat/completions", question, {"Content-Type": "application/json"})
+        answer = line.getresponse()
+        return answer.status, answer.read()
+    except (OSError, http.client.HTTPException):
+        return 0, b""
+    finally:
+        line.close()
+
+
+def words(answer: bytes) -> str | None:
+    """The words in what the model sent, or nothing when it cannot be read."""
+    try:
+        return json.loads(answer)["choices"][0]["message"]["content"].strip()
+    except (ValueError, LookupError, TypeError, AttributeError):
         return None
+
+
+def ask_model(prompt: str, system: str, patience: float) -> str | None:
+    """The answer of the model, or nothing when it is not there or takes too long."""
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+    question = json.dumps({"messages": messages, "temperature": 0.2, "max_tokens": 220})
+    end = time.monotonic() + patience
+    while (left := end - time.monotonic()) > 0:
+        status, answer = send(question, left)
+        if status != LOADING:
+            return words(answer)
+        time.sleep(PAUSE)
+    return None
 
 
 def cmd_suggest(partial: str, as_json: bool) -> int:
@@ -101,10 +309,10 @@ def cmd_suggest(partial: str, as_json: bool) -> int:
     if not matches:
         matches = [{"command": cmd, "explanation": desc} for cmd, desc in SUGGESTIONS[:3]]
 
-    llm_reply = query_local_llm(
+    llm_reply = ask_model(
         f"Partial shell command: {partial!r}. Return up to 3 safe Linux commands and 1-line explanations.",
         "You are Beonux's offline terminal assistant. Never execute anything; only suggest.",
-        policy["local_endpoint"],
+        SOON,
     )
     if as_json:
         print(json.dumps({"partial": partial, "suggestions": matches, "llm": llm_reply}, indent=2))
@@ -119,25 +327,16 @@ def cmd_suggest(partial: str, as_json: bool) -> int:
 
 def cmd_ask(question: str, as_json: bool) -> int:
     policy = load_policy()
-    ql = question.lower()
-
-    # Check local LLM first (strictly 127.0.0.1 / offline)
-    answer = query_local_llm(
-        question,
-        "You are Beonux OS's local offline assistant. Be concise, accurate, and respect read-only /usr.",
-        policy["local_endpoint"],
-    )
-    source = "local-llm"
-    if not answer:
-        source = "offline-kb"
-        hits = [v for k, v in KNOWLEDGE_BASE.items() if k in ql]
-        if hits:
-            answer = " ".join(hits)
+    known = from_the_sheet(question)
+    if known:
+        answer, source = known[0], "help" if known[1] else "help-near"
+    else:
+        told = ask_model(question, RULES, LONG)
+        if told and HOW & set(split(question)) and NOT_HERE.search(told):
+            answer, source = NOT_SURE[own_language()], "none"
         else:
-            answer = (
-                "Offline Beonux Assistant ready. Ask about updates, dm-verity, AppImage, Distrobox/AUR, "
-                "open ports, or search — or start a local llama-server on 127.0.0.1:11434 for generative answers."
-            )
+            answer = plain(told) if told else NO_MODEL[own_language()]
+            source = "local-llm" if told else "none"
 
     # Optionally include local search hits if file reading is permitted in Settings
     files = []
@@ -145,7 +344,7 @@ def cmd_ask(question: str, as_json: bool) -> int:
         try:
             search_bin = Path(__file__).with_name("beonux-search")
             out = subprocess.check_output(
-                ["python3", str(search_bin), question, "--limit", "3", "--json"],
+                ["python3", str(search_bin), "--limit", "3", "--json", "--", question],
                 text=True,
                 timeout=2,
             )
@@ -156,7 +355,7 @@ def cmd_ask(question: str, as_json: bool) -> int:
     if as_json:
         print(json.dumps({"source": source, "answer": answer, "related": files}, indent=2))
     else:
-        print(answer)
+        print(in_lines(answer))
         if files:
             print("\nRelated local items:")
             for f in files:
@@ -190,60 +389,116 @@ def cmd_policy(args: argparse.Namespace) -> int:
 
 def agrees() -> bool:
     """Ask before the download. No answer means no."""
-    print("Beonux AI works on this computer, without the internet.")
-    print("To set it up, 1.12 GB are downloaded once from huggingface.co.")
+    say("Beonux AI works on this computer, without the internet.")
+    say("To set it up, 1.12 GB are downloaded once from huggingface.co.")
     try:
-        return input("Download it now? [y/N] ").strip().lower() in ("y", "yes")
+        say("Download it now? [y/N] ", end="")
+        return input().strip().lower() in ("y", "yes", "o", "oui")
     except EOFError:
         return False
 
 
-def cmd_setup(args: argparse.Namespace) -> int:
-    data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    models_dir = data_home / "beonux" / "models"
-    models_dir.mkdir(parents=True, exist_ok=True)
-    target = models_dir / "default.gguf"
-    part = models_dir / "default.gguf.part"
-
-    url = args.url or MODEL_URL
-    expected = (args.sha256 or MODEL_SHA256).lower()
-
-    if target.exists() and not args.force:
-        digest = hashlib.sha256(target.read_bytes() if target.stat().st_size < 10_000_000 else b"").hexdigest()
-        if target.stat().st_size >= 10_000_000:
-            h = hashlib.sha256()
-            with target.open("rb") as f:
-                for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                    h.update(chunk)
-            digest = h.hexdigest()
-        if digest == expected:
-            print("Beonux AI is already downloaded. Turning it on.")
-            subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
-            return 0
-
-    if not (args.yes or agrees()):
-        print("Nothing was downloaded. You can set up Beonux AI at any time.")
-        return 0
-
-    print("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
+def digest_of(file: Path) -> str:
+    """The SHA-256 of a file. The model has 1.12 GB, so it is read in parts."""
     h = hashlib.sha256()
-    try:
-        with urllib.request.urlopen(url, timeout=60) as resp, part.open("wb") as out:
+    with file.open("rb") as f:
+        while chunk := f.read(1024 * 1024):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fetch(url: str, part: Path) -> None:
+    """Load what is still missing of `url` into `part`, and say how far it is."""
+    done = part.stat().st_size if part.exists() else 0
+    wish = urllib.request.Request(url, headers={"Range": f"bytes={done}-"} if done else {})  # noqa: S310
+    with urllib.request.urlopen(wish, timeout=60) as resp:  # noqa: S310
+        if getattr(resp, "status", None) != PARTIAL:
+            done = 0  # it sends all of it again
+        size = int(resp.headers.get("Content-Length") or 0) + done
+        with part.open("ab" if done else "wb") as out:
             while chunk := resp.read(1024 * 1024):
                 out.write(chunk)
-                h.update(chunk)
-    except OSError as error:
-        part.unlink(missing_ok=True)
-        raise SystemExit(f"Beonux AI could not be downloaded. Check your internet connection and free space, then try again.\nDetails: {error}") from None
+                done += len(chunk)
+                if size:
+                    print(f"\r{done * 100 // size} %", end="", flush=True)
+    if done < size:
+        raise ConnectionError(f"{done} / {size}")
+    print()
 
-    actual = h.hexdigest()
+
+def lasting(error: OSError) -> bool:
+    """Whether another try would end the same way: a full disk, or a file that is not there."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code < SERVER_FAULT
+    cause = getattr(error, "reason", error)
+    return getattr(cause, "errno", None) in {errno.ENOSPC, errno.EDQUOT, errno.ENOENT, errno.EACCES}
+
+
+def download(url: str, part: Path) -> str:
+    """Load the model into `part`, with some more tries when the connection fails, and give its SHA-256."""
+    part.unlink(missing_ok=True)
+    for pause in (*TRIES, None):
+        try:
+            fetch(url, part)
+            return digest_of(part)
+        except (OSError, http.client.HTTPException) as error:
+            why = error
+        if pause is None or (isinstance(why, OSError) and lasting(why)):
+            break
+        say("The connection was lost. Trying again.")
+        time.sleep(pause)
+    part.unlink(missing_ok=True)
+    text = "Beonux AI could not be downloaded. Check your internet connection and free space, then try again."
+    if isinstance(getattr(why, "reason", None), socket.gaierror):
+        # Also when a name server gave an old signature, which the computer refuses for some minutes.
+        text = "The address of the model could not be found. If other sites open, try again in a few minutes."
+    raise SystemExit(f"{said(text)}\n{said('Details:')} {why}")
+
+
+def turn_on() -> None:
+    """Start the service now and at each sign-in."""
+    subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
+
+
+def cmd_setup(args: argparse.Namespace) -> int:
+    data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+    target = data_home / "beonux/models/default.gguf"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    expected = (args.sha256 or MODEL_SHA256).lower()
+
+    if target.exists() and not args.force and digest_of(target) == expected:
+        say("Beonux AI is already downloaded. Turning it on.")
+        turn_on()
+        return 0
+
+    if not (args.yes or agrees()):
+        say("Nothing was downloaded. You can set up Beonux AI at any time.")
+        return 0
+
+    say("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
+    part = target.with_suffix(".gguf.part")
+    actual = download(args.url or MODEL_URL, part)
     if actual != expected:
         part.unlink(missing_ok=True)
-        raise SystemExit(f"The download was damaged or changed, so nothing was kept. Try again.\nDetails: SHA-256 is {actual}, not {expected}")
+        damaged = "The download was damaged or changed, so nothing was kept. Try again."
+        raise SystemExit(f"{said(damaged)}\n{said('Details:')} SHA-256: {actual}, {expected}")
 
     part.replace(target)
-    print("The download is complete and correct. Turning on Beonux AI.")
-    subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
+    say("The download is complete and correct. Turning on Beonux AI.")
+    turn_on()
+    say("Beonux AI is ready. Ask it in the launcher: type ? and your question.")
+    return 0
+
+
+def in_a_window(args: argparse.Namespace) -> int:
+    """The set-up in a window of its own, which stays until its last words are read."""
+    try:
+        cmd_setup(args)
+    except SystemExit as error:
+        print(error)
+    print()
+    say("Press Enter to close this window. ", end="")
+    sys.stdin.readline()
     return 0
 
 
@@ -270,6 +525,8 @@ def main() -> int:
     p_set.add_argument("--yes", action="store_true", help="Download without asking")
     p_set.add_argument("--force", action="store_true", help="Re-download even if default.gguf exists")
 
+    p_set.add_argument("--window", action="store_true", help="Keep the window open at the end")
+
     args = parser.parse_args()
     if args.cmd == "ask":
         return cmd_ask(" ".join(args.question), args.json)
@@ -277,7 +534,7 @@ def main() -> int:
         return cmd_suggest(" ".join(args.partial), args.json)
     if args.cmd == "policy":
         return cmd_policy(args)
-    return cmd_setup(args)
+    return in_a_window(args) if args.window else cmd_setup(args)
 
 
 if __name__ == "__main__":

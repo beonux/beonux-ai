@@ -1,9 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Set Up Beonux AI
+Name[fr]=Configurer Beonux AI
 Comment=Download it once (1.12 GB), then use it without the internet
-Exec=kitty -e sh -lc 'beonux-assist setup; echo ""; echo "Press Enter to close."; read -r _'
+Comment[fr]=Un seul téléchargement (1,12 Go), puis sans Internet
+Exec=kitty -e beonux-assist setup --window
 Icon=beonux-ai
 Terminal=false
 Categories=System;Utility;
 Keywords=ai;llm;qwen;offline;assistant;llama;
+Keywords[fr]=ia;assistant;intelligence;hors ligne;
