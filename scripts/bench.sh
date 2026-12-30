@@ -13,27 +13,34 @@ import subprocess
 import sys
 import time
 
-for name, args in (("suggest", ["suggest", "distrobox"]), ("ask", ["ask", "verity"])):
-    times = []
-    for _ in range(20):
-        start = time.perf_counter()
-        subprocess.run(["python3", "usr/bin/beonux-assist", *args], check=True, stdout=subprocess.DEVNULL)
-        times.append((time.perf_counter() - start) * 1000)
-    print(f"  {name:<10} median {statistics.median(times):6.1f} ms, slowest {max(times):6.1f} ms")
-
-request = b'{"jsonrpc": "2.0", "id": 1, "method": "ping"}\n'
 sys.path[:0] = ["tests"]
 from desktop_double import drawn, picture  # noqa: E402
 
-screen = drawn(1568, 980)[0]
-for name, work in (
-    ("agent", lambda: subprocess.run(["python3", "usr/bin/beonux-agent"], input=request, check=True, stdout=subprocess.DEVNULL)),
-    ("picture", lambda: picture.packed(screen)),
+REQUEST = b'{"jsonrpc": "2.0", "id": 1, "method": "ping"}\n'
+SCREEN = drawn(1568, 980)[0]
+
+
+def program(name, *words, typed=b""):
+    """Start one of our programs and wait until it ends."""
+    subprocess.run(["python3", f"usr/bin/{name}", *words], input=typed, check=True, stdout=subprocess.DEVNULL)
+
+
+# The most that the middle one of 20 may take, in milliseconds: about five times what a machine of
+# GitHub needs, so a slow one passes and a program that became slow does not.
+late = 0
+for name, most, work in (
+    ("suggest", 1000, lambda: program("beonux-assist", "suggest", "distrobox")),
+    ("ask", 1000, lambda: program("beonux-assist", "ask", "verity")),
+    ("agent", 600, lambda: program("beonux-agent", typed=REQUEST)),
+    ("picture", 600, lambda: picture.packed(SCREEN)),
 ):
     times = []
     for _ in range(20):
         start = time.perf_counter()
         work()
         times.append((time.perf_counter() - start) * 1000)
-    print(f"  {name:<10} median {statistics.median(times):6.1f} ms, slowest {max(times):6.1f} ms")
+    middle = statistics.median(times)
+    late += middle > most
+    print(f"  {name:<10} median {middle:6.1f} ms, slowest {max(times):6.1f} ms, may take {most} ms")
+sys.exit(f"{late} of 4 took longer than they may." if late else 0)
 PY

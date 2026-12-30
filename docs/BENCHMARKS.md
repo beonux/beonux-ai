@@ -1,6 +1,6 @@
 # Benchmarks (beonux-ai)
 
-`make bench` times each scenario 20 times without a model. That is the shortest wait before any answer.
+`make bench` times each scenario 20 times without a model. That is the shortest wait before any answer. It also stops the checks on GitHub when the median of one goes over its limit: 1,000 ms for the first two, 600 ms for the others.
 
 | Scenario | Median | Slowest | Environment |
 | :--- | ---: | ---: | :--- |
