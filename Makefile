@@ -40,7 +40,7 @@ verify-install:
 		test -s "$$stage/usr/share/applications/beonux-ai-setup.desktop" && \
 		test -s "$$stage/usr/share/beonux/ai/help.json" && \
 		test -s "$$stage/usr/lib/beonux-shell/PLUGINS/BeonuxAI/plugin.json" && \
-		test "$$(find "$$stage" -type f | wc -l | tr -d ' ')" = 14 && \
+		test "$$(find "$$stage" -type f | wc -l | tr -d ' ')" = 15 && \
 		echo "[verify-install] Staged install verified."
 
 coverage:

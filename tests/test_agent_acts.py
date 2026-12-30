@@ -149,6 +149,14 @@ class Terminals(Acting):
             self.assertEqual(self.agent.use("use_terminal", window=4), real.TOLD["asking"])
         self.assertEqual(len(self.desktop.heard), 2)
 
+    def test_a_question_that_the_desktop_has_not_confirmed_is_taken_back_too(self):
+        self.desktop.plan = [YES, [], [refusal("asking"), OK]]
+        number = self.agent.send("tools/call", name="use_terminal", arguments={"window": 4})
+        self.desktop.wait_for(2)
+        self.agent.write({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": number}})
+        self.desktop.wait_for(3)
+        self.assertEqual(self.desktop.heard[2], "End")
+
     def test_no_question_is_left_for_an_agent_that_gave_up(self):
         self.desktop.plan = [YES, [refusal("asking"), "asked"], [OK]]
         number = self.agent.send("tools/call", name="use_terminal", arguments={"window": 4})

@@ -279,22 +279,29 @@ class Desktop:
         """Have the person asked for this one terminal, and wait for their answer."""
         self.allow(call)
         try:
-            self.ask(call, {"Terminal": {"window": window}})
-            return
-        except Trouble as trouble:
-            if trouble.word != "asking":
-                raise
-        end = time.monotonic() + PERSON
-        try:
+            if self.has_terminal(call, window):
+                return
+            end = time.monotonic() + PERSON
             while self.state == "asked":
                 if not self.hear(call, end - time.monotonic()):
                     raise Trouble("asking")
         except Cancelled:
+            # The desktop may have the question, although it has not said so yet.
             self.withdraw()
             raise
         # The desktop knows the answer. After a yes it has the word for it, and the hand of the person did no harm.
         self.ask(call, {"Terminal": {"window": window}})
         self.was_touched = False
+
+    def has_terminal(self, call: Call, window: int) -> bool:
+        """Say whether this terminal has its yes already. If not, the person sees the question now."""
+        try:
+            self.ask(call, {"Terminal": {"window": window}})
+        except Trouble as trouble:
+            if trouble.word != "asking":
+                raise
+            return False
+        return True
 
     def end(self, call: Call) -> bool:
         """Give the permission back. Say whether there was one, or a question."""
