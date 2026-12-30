@@ -134,7 +134,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Terminal | Suggest a command with Shift + Tab | Tested without a model |
 | Permissions | Turn off reading files or suggestions, and leave out folders | Tested |
 | Model | Refuse a download whose SHA-256 differs | Tested |
-| Agents that you start | `beonux-agent` lets a program such as Claude Code or Codex see the screen, after Beonux has asked you | Tested against a pretend desktop. The desktop's side comes with the next image |
+| Agents that you start | `beonux-agent` lets a program such as Claude Code or Codex see the screen, and click and type when you allow that too | Tested against a pretend desktop. The desktop's side comes with the next image |
 | System Settings | A page of its own, and a choice during setup | Planned |
 
 ---
@@ -179,13 +179,13 @@ The setup downloads [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-
 
 ---
 
-### Agents ask before they look
+### Agents ask before they look or click
 
 An agent that you start can ask for a picture of the screen or of one window, and for the list of windows. This is off until you turn on "Agents may ask to see the screen" in System Settings, on the page Privacy & security. Then Beonux asks you first. A Stop button stays on the screen while the agent may look. After a no or a Stop, Beonux does not ask you again for that agent until you start it anew.
 
-A picture goes to the agent, and from there to the model that the agent uses. With an online model, the picture leaves your computer. The assistant of Beonux itself does not use this door.
+Clicking and typing need a yes of their own. Beonux asks for it when the agent first wants to click or type, and you can answer that it may only look. An agent acts only on what it has seen: when a window moved, or when you touched the computer in between, it has to look again first. Terminals, System Settings, passwords and the desktop itself stay yours.
 
-It cannot click or type yet.
+A picture goes to the agent, and from there to the model that the agent uses. With an online model, the picture leaves your computer. The assistant of Beonux itself does not use this door.
 
 ---
 

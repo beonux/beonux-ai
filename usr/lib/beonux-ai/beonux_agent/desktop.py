@@ -28,17 +28,26 @@ TOLD = {
     "none": "There is no Beonux desktop here. Start beonux-agent from a program on the desktop.",
     "silent": "The desktop did not answer.",
     "strange": "The desktop gave an answer that this version does not know.",
+    "look_only": "The person lets you see the screen, but not use it. Do not try to click or type again. Tell them what to do instead.",
+    "changed": "Something else is at that place now, or it moved. Nothing was done. Take a new picture first.",
+    "off_limits": "Only a person uses this window: a terminal, a password, System Settings or a part of the desktop. Tell them what to do there.",
+    "touched": "The person used the computer in between. Nothing was done. Take a new picture first.",
 }
+# After these nobody knows whether the desktop has done it.
+UNSURE = ("gone", "silent", "strange")
+PERHAPS = "Perhaps it was done nevertheless. Take a new picture before you try again."
 # After these the person is not asked again by this program.
 FINAL = ("refused", "stopped")
+# A permission, a question or a pause.
+OPEN = ("asked", "working", "paused")
 
 
 class Trouble(Exception):
     """Why something was not done: one word, and a sentence for the model."""
 
-    def __init__(self, word: str, text: str = ""):
+    def __init__(self, word: str, text: str = "", is_whole: bool = False):
         super().__init__(word)
-        self.word, self.text = word, TOLD.get(word) or text or TOLD["strange"]
+        self.word, self.text = word, (text if is_whole else TOLD.get(word) or text or TOLD["strange"])
 
 
 class Cancelled(Exception):
@@ -58,6 +67,12 @@ class Desktop:
     def __init__(self) -> None:
         self.link: socket.socket | None = None
         self.rest, self.state, self.final = b"", "", ""
+        # Whether the last question was about using the screen too, and whether the person allowed only looking.
+        self.asked_use = self.only_looks = False
+        # A question is on its way. What is told before its answer is about the permission before it.
+        self.is_asking = False
+        # The person has touched something since the last picture.
+        self.was_touched = False
         # Answers come in the order of the requests: so many were sent, so many came back.
         self.sent = self.back = self.wanted = 0
         self.answer: object = None
@@ -132,12 +147,15 @@ class Desktop:
             self.state = str(news.get("state"))
             if self.state == "ended":
                 self.state = str(news.get("why") or "gone")
+            self.was_touched |= self.state == "paused"
             return
         self.back += 1
         if self.back == self.wanted:
             self.answer = message
             # At once: the news that the pause is over can be in the next line.
-            self.state = {"paused": "paused", "not_granted": ""}.get(error_word(message), self.state)
+            before = "" if self.is_asking else self.state
+            self.state = {"paused": "paused", "not_granted": ""}.get(error_word(message), before)
+            self.was_touched |= self.state == "paused"
         else:
             forget_picture(message)
 
@@ -173,6 +191,7 @@ class Desktop:
         """A no holds until the person starts this program again."""
         if word in FINAL:
             self.final = word
+        self.only_looks |= word == "look_only"
 
     def news(self, call: Call) -> None:
         """Hear what happened since the last call."""
@@ -183,22 +202,32 @@ class Desktop:
             pass
         self.remember(self.state)
 
-    def allow(self, call: Call) -> None:
-        """Go on only with the person's yes. Ask for it once."""
+    def allow(self, call: Call, use: bool = False) -> None:
+        """Go on only with the person's yes, for looking or for using the screen too. Ask for it once."""
         self.news(call)
-        if self.final:
-            raise Trouble(self.final)
+        if self.final or use and self.only_looks:
+            raise Trouble(self.final or "look_only")
         self.connect()
-        if self.state not in ("asked", "working", "paused"):
-            self.state = ""
-            self.ask(call, {"Ask": {"name": call.name, "use": False}})
-            self.state = self.state or "asked"
+        if use and not self.asked_use and self.state in OPEN:
+            # The person said yes to looking only. Using is a new question.
+            self.withdraw()
+        if self.state not in OPEN:
+            self.question(call, use)
         try:
             self.wait(call, PAUSE if self.state == "paused" else PERSON, "paused" if self.state == "paused" else "asking")
         except Cancelled:
             if self.state == "asked":
                 self.withdraw()
             raise
+
+    def question(self, call: Call, use: bool) -> None:
+        """Have the desktop ask the person."""
+        self.state, self.asked_use, self.is_asking = "", use, True
+        try:
+            self.ask(call, {"Ask": {"name": call.name, "use": use}})
+        finally:
+            self.is_asking = False
+        self.state = self.state or "asked"
 
     def withdraw(self) -> None:
         """Take the question from the screen. Its answer is not waited for."""
@@ -209,16 +238,32 @@ class Desktop:
         """Ask for something to see. Looking again after a pause does no harm, so it is tried once more."""
         for try_left in (1, 0):
             self.allow(call)
+            touched = self.was_touched
+            # A new picture shows what the person has done. A list of windows does not.
+            self.was_touched = touched and message == "Windows"
             try:
                 return self.ask(call, message)
             except Trouble as trouble:
+                self.was_touched |= touched
                 if trouble.word not in ("paused", "not_granted") or not try_left:
                     raise
+
+    def act(self, call: Call, message: object) -> None:
+        """Do something on the screen, once. What the person did in between is never overrun."""
+        self.allow(call, True)
+        if self.was_touched:
+            raise Trouble("touched")
+        try:
+            self.ask(call, message)
+        except Trouble as trouble:
+            if trouble.word in UNSURE:
+                raise Trouble(trouble.word, f"{trouble.text} {PERHAPS}", is_whole=True) from trouble
+            raise
 
     def end(self, call: Call) -> bool:
         """Give the permission back. Say whether there was one, or a question."""
         self.news(call)
-        if self.state not in ("asked", "working", "paused"):
+        if self.state not in OPEN:
             return False
         self.ask(call, "End")
         self.state = ""

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
-- Add `beonux-agent`. An agent that you start, such as Claude Code or Codex, can see the screen or one window after Beonux has asked you. It cannot click or type yet.
+- Add `beonux-agent`. An agent that you start, such as Claude Code or Codex, can see the screen or one window after Beonux has asked you. It can click, scroll, type and press keys when you allow that too.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The launcher shows an answer in full as soon as it is there, and never under another question. Before, it left out every answer that did not hold the words of the question.
 - A question of one word that exists in both languages is answered in that of the computer.

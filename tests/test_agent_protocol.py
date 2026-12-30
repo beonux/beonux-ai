@@ -56,8 +56,7 @@ class Protocol(unittest.TestCase):
 
     def test_every_tool_says_what_it_takes_returns_and_does(self):
         listed = self.agent.ask("tools/list")["result"]["tools"]
-        self.assertEqual([tool["name"] for tool in listed], ["take_picture", "list_windows", "end_control"])
-        self.assertEqual({tool["name"] for tool in listed}, set(tools.WAYS))
+        self.assertEqual([tool["name"] for tool in listed], list(tools.WAYS))
         for tool in listed:
             with self.subTest(tool["name"]):
                 self.assertEqual(set(tool["annotations"]), {"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"})
@@ -174,7 +173,7 @@ class Program(unittest.TestCase):
             timeout=20,
             check=True,
         )
-        self.assertEqual([len(json.loads(line)["result"]["tools"]) for line in ran.stdout.splitlines()], [3])
+        self.assertEqual([len(json.loads(line)["result"]["tools"]) for line in ran.stdout.splitlines()], [len(tools.WAYS)])
         self.assertEqual(ran.stderr, b"")
 
 

@@ -5,7 +5,7 @@
 | Command | `usr/bin/beonux-assist` | Answers a question, suggests commands, keeps the permissions, downloads the model |
 | Service | `usr/lib/systemd/user/beonux-ai.service` | Runs `llama-server` with the model for one person, on the socket `$XDG_RUNTIME_DIR/beonux-ai/model.sock` |
 | Plugin | `shell/PLUGINS/BeonuxAI` | Shows answers in the search panel of the Beonux shell |
-| Door for agents | `usr/bin/beonux-agent`, `usr/lib/beonux-ai/beonux_agent` | Lets an agent that the person starts see the screen, over the Model Context Protocol |
+| Door for agents | `usr/bin/beonux-agent`, `usr/lib/beonux-ai/beonux_agent` | Lets an agent that the person starts see the screen, and use it with a second yes, over the Model Context Protocol |
 | Setup entry | `usr/share/applications/beonux-ai-setup.desktop` | Starts the download from the launcher |
 
 ## Data
@@ -24,11 +24,21 @@ An agent starts `beonux-agent` and speaks with it over its input and output, one
 | Part | What it does |
 | :--- | :--- |
 | `server.py` | Reads the messages, at most 64 KiB each, and answers one call after another; up to 8 wait |
-| `tools.py` | The three tools: `take_picture`, `list_windows` and `end_control` |
+| `tools.py` | The tools: `take_picture` and `list_windows` look; `click`, `scroll`, `type_text`, `press_keys` and `use_window` act; `end_control` ends |
 | `desktop.py` | Asks the window manager on the socket in `NIRI_SOCKET`, and keeps what the person answered |
 | `picture.py` | Reads the picture of the window manager, deletes its file and packs it as a small PNG |
 
 The window manager asks the person, shows Stop and takes the picture. The permission belongs to the connection, so it ends with the program. The first call of an agent waits up to 60 seconds for the person.
+
+The question says whether the agent wants to look only, or to click and type too. When an agent that looks wants to act, `beonux-agent` ends the permission and asks anew. After the answer "Only Look" it refuses to act until it is started again, and looking goes on.
+
+| Rule for acting | Who keeps it |
+| :--- | :--- |
+| A place is a pixel of the newest picture, and the same window is still there | The window manager |
+| Terminals, System Settings, private windows and the shell are closed | The window manager |
+| After a touch of the person, a new picture comes first | Both |
+| A text goes in pieces of 100 letters. The first refusal ends it, and the agent hears how many arrived | `tools.py` |
+| Nothing is done twice: a lost answer is told as "perhaps it was done" | `desktop.py` |
 
 ## How it starts
 
