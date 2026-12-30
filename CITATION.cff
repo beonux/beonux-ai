@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+cff-version: 1.2.0
+title: beonux-ai
+message: >-
+  If you refer to beonux-ai in research or writing, please cite it
+  with these details.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/beonux/beonux-ai
+url: https://github.com/beonux/beonux-ai
+abstract: >-
+  The offline assistant of Beonux. It answers on the computer of the
+  person, and it is off until they turn it on.
+keywords:
+  - linux
+  - assistant
+  - offline
+  - beonux
+license:
+  - MIT
+  - Apache-2.0
+version: 0.0.1
