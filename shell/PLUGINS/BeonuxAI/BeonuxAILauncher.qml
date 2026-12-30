@@ -121,7 +121,7 @@ Item {
                 name: I18n.trFor("beonuxAI", "Set Up Beonux AI"),
                 icon: "material:download",
                 comment: I18n.trFor("beonuxAI", "Download it once (1.12 GB), then use it without the internet"),
-                action: "exec:kitty -e beonux-assist setup --window",
+                action: "exec:beonux-terminal -e beonux-assist setup --window",
                 categories: ["Beonux AI"]
             })
         }
@@ -130,7 +130,7 @@ Item {
                 name: I18n.trFor("beonuxAI", "Check This System"),
                 icon: "material:verified_user",
                 comment: I18n.trFor("beonuxAI", "See the version and whether the system files are intact"),
-                action: "exec:kitty -e sh -lc 'beonux-ctl status; read -r _'",
+                action: "exec:beonux-terminal -e sh -lc 'beonux-ctl status; read -r _'",
                 categories: ["Beonux AI"]
             })
         }

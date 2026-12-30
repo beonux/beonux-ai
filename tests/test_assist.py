@@ -499,9 +499,9 @@ class TestAssist(unittest.TestCase):
         self.assertTrue(shown.endswith("Appuyez sur Entrée pour fermer cette fenêtre. "), shown)
         # Both places that open it start the program itself. A command between quotes was read differently by each of them.
         entry = (ROOT / "usr/share/applications/beonux-ai-setup.desktop").read_text(encoding="utf-8")
-        self.assertIn("\nExec=kitty -e beonux-assist setup --window\n", entry)
+        self.assertIn("\nExec=beonux-terminal -e beonux-assist setup --window\n", entry)
         launcher = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAILauncher.qml").read_text(encoding="utf-8")
-        self.assertIn('"exec:kitty -e beonux-assist setup --window"', launcher)
+        self.assertIn('"exec:beonux-terminal -e beonux-assist setup --window"', launcher)
 
     def test_no_word_is_cut_at_the_edge_of_a_terminal(self) -> None:
         """A file gets each line whole."""
