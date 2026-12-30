@@ -112,8 +112,8 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-plymouth](https://github.com/beonux/beonux-plymouth) | The picture while the computer starts. | Desktop |
 | [beonux-common](https://github.com/beonux/beonux-common) | The code that the Beonux apps share. In preparation. | Apps |
 | [beonux-preview](https://github.com/beonux/beonux-preview) | Pictures and PDF files. In preparation. | Apps |
-| [beonux-video](https://github.com/beonux/beonux-video) | Videos. In preparation. | Apps |
-| [beonux-music](https://github.com/beonux/beonux-music) | Music. In preparation. | Apps |
+| [beonux-video](https://github.com/beonux/beonux-video) | Video Player. In preparation. | Apps |
+| [beonux-music](https://github.com/beonux/beonux-music) | Audio Player. In preparation. | Apps |
 | [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
 | [beonux-passkey](https://github.com/beonux/beonux-passkey) | Passkeys kept on the computer. In preparation. | System |
 | [beonux-decisions](https://github.com/beonux/beonux-decisions) | The rules for updates and for going back, with their proofs. | System |
@@ -134,6 +134,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Terminal | Suggest a command with Shift + Tab | Tested without a model |
 | Permissions | Turn off reading files or suggestions, and leave out folders | Tested |
 | Model | Refuse a download whose SHA-256 differs | Tested |
+| Agents that you start | `beonux-agent` lets a program such as Claude Code or Codex see the screen, and click and type when you allow that too | Tested against a pretend desktop. The desktop's side comes with the next image |
 | System Settings | A page of its own, and a choice during setup | Planned |
 
 ---
@@ -155,6 +156,8 @@ See [the comparison](docs/COMPARISON.md).
 | Scenario | Result | Environment |
 | :--- | ---: | :--- |
 | Suggest a command, without a model | 202 ms | Mac, Python 3.12 |
+| Start `beonux-agent` and get its first answer | 140 ms | GEEKOM A9 Max, busy, Python 3.15 |
+| Make a picture of 1568 by 980 ready for an agent | 124 ms | GEEKOM A9 Max, busy, Python 3.15 |
 
 Answers from the model and its use of memory have not been measured yet. See [the benchmarks](docs/BENCHMARKS.md).
 
@@ -176,7 +179,24 @@ The setup downloads [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-
 
 ---
 
+### Agents ask before they look or click
+
+An agent that you start can ask for a picture of the screen or of one window, and for the list of windows. This is off until you turn on "Agents may ask to see the screen" in System Settings, on the page Privacy & security. Then Beonux asks you first. A Stop button stays on the screen while the agent may look. After a no or a Stop, Beonux does not ask you again for that agent until you start it anew.
+
+Clicking and typing need a yes of their own. Beonux asks for it when the agent first wants to click or type, and you can answer that it may only look. An agent acts only on what it has seen: when a window moved, or when you touched the computer in between, it has to look again first. Terminals, System Settings, passwords and the desktop itself stay yours.
+
+A picture goes to the agent, and from there to the model that the agent uses. With an online model, the picture leaves your computer. The assistant of Beonux itself does not use this door.
+
+---
+
 ## Configuration
+
+To let an agent use the screen, add `beonux-agent` to it once. It speaks the [Model Context Protocol](https://modelcontextprotocol.io/):
+
+```sh
+claude mcp add --scope user beonux-screen -- beonux-agent
+codex mcp add beonux-screen -- beonux-agent
+```
 
 Your choices are in `~/.config/beonux/ai-policy.json`. Change them with the command:
 
