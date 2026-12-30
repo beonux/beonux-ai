@@ -2,6 +2,9 @@
   "A folder to leave out, such as ~/Private": {
     "A folder to leave out, such as ~/Private": "Un dossier à exclure, par exemple ~/Privé"
   },
+  "An app on this computer": {
+    "An app on this computer": "Une app de cet ordinateur"
+  },
   "Answer from Beonux AI": {
     "Answer from Beonux AI": "Réponse de Beonux AI"
   },
@@ -28,6 +31,9 @@
   },
   "Let Beonux AI change system settings when you ask": {
     "Let Beonux AI change system settings when you ask": "Autoriser Beonux AI à modifier les réglages du système à votre demande"
+  },
+  "Open %1": {
+    "Open %1": "Ouvrir %1"
   },
   "Result of %1. Select to copy.": {
     "Result of %1. Select to copy.": "Résultat de %1. Sélectionnez-le pour le copier."

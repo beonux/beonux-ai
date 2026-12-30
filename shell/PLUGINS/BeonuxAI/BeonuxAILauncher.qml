@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
+import "Opening.js" as Opening
 
 Item {
     id: root
@@ -157,6 +158,14 @@ Item {
                 })
             }
         }
+        // Nothing opens by itself: a person chooses the row.
+        items.unshift(...Opening.apps(q, DesktopEntries.applications.values).map(app => ({
+            name: I18n.trFor("beonuxAI", "Open %1").arg(app.name),
+            icon: app.icon || "material:apps",
+            comment: I18n.trFor("beonuxAI", "An app on this computer"),
+            action: "open:" + app.id,
+            categories: ["Beonux AI"]
+        })))
         // The launcher leaves out what does not hold the words of the question, and an answer seldom does.
         return items.map((item, at) => Object.assign(item, { _preScored: 1000 - at }))
     }
@@ -166,6 +175,10 @@ Item {
         if (item.action.startsWith("copy:")) {
             Quickshell.execDetached(["wl-copy", item.action.slice(5)])
             ToastService.showInfo(I18n.trFor("beonuxAI", "Copied to clipboard"))
+        } else if (item.action.startsWith("open:")) {
+            const app = DesktopEntries.applications.values.find(one => one.id === item.action.slice(5))
+            if (app)
+                SessionService.launchDesktopEntry(app)
         } else if (item.action.startsWith("exec:")) {
             Quickshell.execDetached(["sh", "-lc", item.action.slice(5)])
         }

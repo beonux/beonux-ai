@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Beonux AI opens apps. Write `? open Files` in the launcher, or `? ouvre Fichiers`, and press Enter. It offers only apps that are installed, and nothing opens by itself.
 - A question that an agent takes back at once leaves the screen. It stayed there when the desktop had not yet said that it shows it.
 - Add `beonux-agent`. An agent that you start, such as Claude Code or Codex, can see the screen or one window after Beonux has asked you. It can click, scroll, type and press keys when you allow that too.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
