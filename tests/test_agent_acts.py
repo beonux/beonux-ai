@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 import unittest
 from unittest import mock
 
@@ -74,20 +75,33 @@ class Acting(unittest.TestCase):
 
     def test_a_long_text_goes_in_pieces(self):
         self.desktop.plan = [YES, [OK], [OK], [OK]]
-        text = "é" * 250
-        self.assertEqual(self.agent.use("type_text", text=text), {"letters": 250})
-        self.assertEqual([len(sent["Type"]["text"]) for sent in self.desktop.heard[1:]], [100, 100, 50])
+        start = time.monotonic()
+        self.assertEqual(self.agent.use("type_text", text="é" * 50), {"letters": 50})
+        self.assertGreaterEqual(time.monotonic() - start, 2 * tools.PAUSE, "an app has time to answer")
+        self.assertEqual([len(sent["Type"]["text"]) for sent in self.desktop.heard[1:]], [20, 20, 10])
+
+    def test_stop_ends_the_pause_between_two_pieces(self):
+        self.desktop.plan = [YES, [OK, "ended stopped"]]
+        with mock.patch.object(tools, "PAUSE", 0.2):
+            told = self.agent.use("type_text", text="a" * 50)
+        self.assertEqual(told, f"20 of 50 letters arrived. {real.TOLD['stopped']}")
+        self.assertEqual(len(self.desktop.heard), 2)
+
+    def test_no_time_is_lost_after_the_last_letter(self):
+        self.desktop.plan = [YES, [OK]]
+        with mock.patch.object(tools, "PAUSE", 60):
+            self.assertEqual(self.agent.use("type_text", text="a" * 20), {"letters": 20})
 
     def test_a_text_ends_at_the_first_refusal(self):
         self.desktop.plan = [YES, [OK], [refusal("untypable")]]
-        told = self.agent.use("type_text", text="a" * 250)
-        self.assertEqual(told, "100 of 250 letters arrived. the reason")
+        told = self.agent.use("type_text", text="a" * 50)
+        self.assertEqual(told, "20 of 50 letters arrived. the reason")
         self.assertEqual(len(self.desktop.heard), 3)
 
     def test_a_touch_ends_a_text_and_asks_for_a_picture(self):
         self.desktop.plan = [YES, [OK, "paused", "working"]]
-        told = self.agent.use("type_text", text="a" * 250)
-        self.assertEqual(told, f"100 of 250 letters arrived. {real.TOLD['touched']}")
+        told = self.agent.use("type_text", text="a" * 50)
+        self.assertEqual(told, f"20 of 50 letters arrived. {real.TOLD['touched']}")
         self.assertEqual(len(self.desktop.heard), 2)
 
     def test_a_refusal_of_the_desktop_is_a_sentence(self):

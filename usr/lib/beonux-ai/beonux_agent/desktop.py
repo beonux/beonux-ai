@@ -248,6 +248,12 @@ class Desktop:
                 if trouble.word not in ("paused", "not_granted") or not try_left:
                     raise
 
+    def wait_a_moment(self, call: Call, seconds: float) -> None:
+        """Let some time pass, and hear at once when the person touches something or the call is cancelled."""
+        end = time.monotonic() + seconds
+        while (left := end - time.monotonic()) > 0:
+            self.hear(call, left)
+
     def act(self, call: Call, message: object) -> None:
         """Do something on the screen, once. What the person did in between is never overrun."""
         self.allow(call, True)

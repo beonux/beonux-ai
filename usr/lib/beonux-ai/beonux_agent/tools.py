@@ -12,7 +12,10 @@ from beonux_agent.desktop import Call, Desktop, Trouble
 USUAL, SMALLEST = 1568, 256
 # The desktop takes so many letters at once, so that a person who touches something never waits for more. An agent
 # may send so many of these pieces in one call.
-PIECE, LONGEST_TEXT = 100, 4000
+PIECE, LONGEST_TEXT = 20, 4000
+# An app answers every letter. When its answers fill the way to the desktop, GTK closes the app. Without this pause
+# that happened to Files in 14 of 20 texts of 900 letters.
+PAUSE = 0.05
 
 INSTRUCTIONS = """\
 You can see the screen of a Beonux computer when the person at it allows it, and click and type when they allow that \
@@ -324,6 +327,8 @@ def type_text(desktop: Desktop, call: Call, given: dict) -> dict:
             piece = text[arrived : arrived + PIECE]
             desktop.act(call, {"Type": {"text": piece}})
             arrived += len(piece)
+            if arrived < len(text):
+                desktop.wait_a_moment(call, PAUSE)
     except Trouble as trouble:
         raise Trouble(trouble.word, f"{arrived} of {len(text)} letters arrived. {trouble.text}", is_whole=True) from trouble
     return result({"letters": arrived})

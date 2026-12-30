@@ -37,7 +37,7 @@ The question says whether the agent wants to look only, or to click and type too
 | A place is a pixel of the newest picture, and the same window is still there | The window manager |
 | Terminals, System Settings, private windows and the shell are closed | The window manager |
 | After a touch of the person, a new picture comes first | Both |
-| A text goes in pieces of 100 letters. The first refusal ends it, and the agent hears how many arrived | `tools.py` |
+| A text goes in pieces of 20 letters with a pause of 50 ms between them, so that the app can answer. The first refusal ends it, and the agent hears how many arrived | `tools.py` |
 | Nothing is done twice: a lost answer is told as "perhaps it was done" | `desktop.py` |
 
 ## How it starts
