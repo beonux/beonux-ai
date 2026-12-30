@@ -143,6 +143,24 @@ class Cancelling(unittest.TestCase):
         self.assertIn("windows", self.agent.use("list_windows"))
         self.assertEqual(self.desktop.heard, [ASK, "End", ASK, "Windows"])
 
+    def test_a_question_cancelled_before_the_desktop_shows_it_is_taken_back(self):
+        # The desktop has the question and has not answered yet. Its answer comes with the one to "End".
+        self.desktop.plan = [[], [OK, "asked", OK], YES, [WINDOWS]]
+        early = self.agent.send("tools/call", name="list_windows")
+        self.desktop.wait_for(1)
+        self.cancel(early)
+        self.desktop.wait_for(2)
+        self.assertIn("windows", self.agent.use("list_windows"))
+        self.assertEqual(self.desktop.heard, [ASK, "End", ASK, "Windows"])
+
+    def test_a_desktop_that_goes_while_a_question_is_taken_back_is_found_again(self):
+        self.desktop.plan = [[], None, YES, [WINDOWS]]
+        early = self.agent.send("tools/call", name="list_windows")
+        self.desktop.wait_for(1)
+        self.cancel(early)
+        self.desktop.wait_for(2)
+        self.assertIn("windows", self.agent.use("list_windows"))
+
     def test_a_picture_that_comes_too_late_is_deleted(self):
         late = self.desktop.save_picture(1)
         self.desktop.plan = [YES, [], [late, WINDOWS]]

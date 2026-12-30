@@ -225,13 +225,20 @@ class Desktop:
         self.state, self.asked_use, self.is_asking = "", use, True
         try:
             self.ask(call, {"Ask": {"name": call.name, "use": use}})
+        except Cancelled:
+            # The desktop has the question, although it has not said so yet.
+            self.withdraw()
+            raise
         finally:
             self.is_asking = False
         self.state = self.state or "asked"
 
     def withdraw(self) -> None:
-        """Take the question from the screen. Its answer is not waited for."""
-        self.send("End")
+        """Take the question from the screen. What the desktop still says about it comes before the answer to this."""
+        try:
+            self.ask(Call(), "End")
+        except Trouble:
+            self.disconnect()  # This ends the question too.
         self.state = ""
 
     def look(self, call: Call, message: object) -> object:
