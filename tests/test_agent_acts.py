@@ -105,7 +105,7 @@ class Acting(unittest.TestCase):
         self.assertEqual(len(self.desktop.heard), 2)
 
     def test_a_refusal_of_the_desktop_is_a_sentence(self):
-        for word in ("changed", "off_limits"):
+        for word in ("changed", "off_limits", "terminal"):
             self.desktop.plan = [[refusal(word)]] if self.desktop.heard else [YES, [refusal(word)]]
             with self.subTest(word):
                 self.assertEqual(self.agent.use("click", **AT), real.TOLD[word])
@@ -115,6 +115,47 @@ class Acting(unittest.TestCase):
         for word in ("gone", "strange"):
             with self.subTest(word):
                 self.assertEqual(self.agent.use("click", **AT), f"{real.TOLD[word]} {real.PERHAPS}")
+
+
+class Terminals(Acting):
+    """Each terminal is a question of its own."""
+
+    ASK = {"Terminal": {"window": 4}}
+
+    def test_a_yes_to_a_terminal_is_waited_for(self):
+        self.desktop.plan = [YES, [refusal("asking"), "asked", "working"], [OK], [self.desktop.save_picture()]]
+        self.assertEqual(self.agent.use("use_terminal", window=4), DONE)
+        self.assertEqual(self.agent.use("take_picture", window=4)["picture"], 1)
+        self.assertEqual(self.desktop.heard[:3], [LOOKS, self.ASK, self.ASK])
+
+    def test_a_terminal_that_has_its_yes_is_not_asked_about(self):
+        self.desktop.plan = [YES, [OK]]
+        self.assertEqual(self.agent.use("use_terminal", window=4), DONE)
+        self.assertEqual(self.desktop.heard, [LOOKS, self.ASK])
+
+    def test_a_no_to_a_terminal_leaves_the_permission(self):
+        self.desktop.plan = [YES, [refusal("asking"), "asked", "paused"], [refusal("no_terminal"), "working"], [WINDOWS]]
+        self.assertEqual(self.agent.use("use_terminal", window=4), real.TOLD["no_terminal"])
+        self.assertEqual(self.agent.use("list_windows"), {"windows": []})
+
+    def test_a_window_that_only_a_person_uses_brings_no_question(self):
+        self.desktop.plan = [YES, [refusal("off_limits")]]
+        self.assertEqual(self.agent.use("use_terminal", window=4), real.TOLD["off_limits"])
+        self.assertEqual(self.desktop.heard, [LOOKS, self.ASK])
+
+    def test_nobody_answers_the_question_about_a_terminal(self):
+        self.desktop.plan = [YES, [refusal("asking"), "asked"]]
+        with mock.patch.object(real, "PERSON", 0.2):
+            self.assertEqual(self.agent.use("use_terminal", window=4), real.TOLD["asking"])
+        self.assertEqual(len(self.desktop.heard), 2)
+
+    def test_no_question_is_left_for_an_agent_that_gave_up(self):
+        self.desktop.plan = [YES, [refusal("asking"), "asked"], [OK]]
+        number = self.agent.send("tools/call", name="use_terminal", arguments={"window": 4})
+        self.desktop.wait_for(2)
+        self.agent.write({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": {"requestId": number}})
+        self.desktop.wait_for(3)
+        self.assertEqual(self.desktop.heard[2], "End")
 
 
 class Permission(unittest.TestCase):

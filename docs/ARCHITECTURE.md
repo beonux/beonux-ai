@@ -24,7 +24,7 @@ An agent starts `beonux-agent` and speaks with it over its input and output, one
 | Part | What it does |
 | :--- | :--- |
 | `server.py` | Reads the messages, at most 64 KiB each, and answers one call after another; up to 8 wait |
-| `tools.py` | The tools: `take_picture` and `list_windows` look; `click`, `scroll`, `type_text`, `press_keys` and `use_window` act; `end_control` ends |
+| `tools.py` | The tools: `take_picture` and `list_windows` look; `click`, `scroll`, `type_text`, `press_keys` and `use_window` act; `use_terminal` asks for one terminal; `end_control` ends |
 | `desktop.py` | Asks the window manager on the socket in `NIRI_SOCKET`, and keeps what the person answered |
 | `picture.py` | Reads the picture of the window manager, deletes its file and packs it as a small PNG |
 

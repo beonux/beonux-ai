@@ -30,7 +30,9 @@ TOLD = {
     "strange": "The desktop gave an answer that this version does not know.",
     "look_only": "The person lets you see the screen, but not use it. Do not try to click or type again. Tell them what to do instead.",
     "changed": "Something else is at that place now, or it moved. Nothing was done. Take a new picture first.",
-    "off_limits": "Only a person uses this window: a terminal, a password, System Settings or a part of the desktop. Tell them what to do there.",
+    "terminal": "This window is a terminal, and the person allows each one by itself. Call use_terminal with its id first, if you need it.",
+    "no_terminal": "The person said no to this terminal. Do not ask again. The rest of what they allowed still holds.",
+    "off_limits": "Only a person uses this window: a password, System Settings or a part of the desktop. Tell them what to do there.",
     "touched": "The person used the computer in between. Nothing was done. Take a new picture first.",
 }
 # After these nobody knows whether the desktop has done it.
@@ -154,7 +156,7 @@ class Desktop:
             self.answer = message
             # At once: the news that the pause is over can be in the next line.
             before = "" if self.is_asking else self.state
-            self.state = {"paused": "paused", "not_granted": ""}.get(error_word(message), before)
+            self.state = {"paused": "paused", "not_granted": "", "asking": "asked"}.get(error_word(message), before)
             self.was_touched |= self.state == "paused"
         else:
             forget_picture(message)
@@ -272,6 +274,27 @@ class Desktop:
             if trouble.word in UNSURE:
                 raise Trouble(trouble.word, f"{trouble.text} {PERHAPS}", is_whole=True) from trouble
             raise
+
+    def open_terminal(self, call: Call, window: int) -> None:
+        """Have the person asked for this one terminal, and wait for their answer."""
+        self.allow(call)
+        try:
+            self.ask(call, {"Terminal": {"window": window}})
+            return
+        except Trouble as trouble:
+            if trouble.word != "asking":
+                raise
+        end = time.monotonic() + PERSON
+        try:
+            while self.state == "asked":
+                if not self.hear(call, end - time.monotonic()):
+                    raise Trouble("asking")
+        except Cancelled:
+            self.withdraw()
+            raise
+        # The desktop knows the answer. After a yes it has the word for it, and the hand of the person did no harm.
+        self.ask(call, {"Terminal": {"window": window}})
+        self.was_touched = False
 
     def end(self, call: Call) -> bool:
         """Give the permission back. Say whether there was one, or a question."""
