@@ -7,7 +7,10 @@
 | `make coverage` | Fails when a line of a Python program never runs in a test | Python 3.12 |
 | `make bench` | Times the command without a model | Python 3 |
 | `make sbom` | Builds the list of files twice and compares | Python 3 |
-| `make telemetry` | Prints the state of the repository as JSON | Python 3 |
+| `make pages` | Writes the manual pages and the words for Tab from the programs | Python 3 |
+| `make licences` | Every file names its licence | reuse |
 | `make install DESTDIR=...` | Copies the files to a folder of your choice | nothing else |
+
+A container with everything is in `.devcontainer`: `docker build --tag work .devcontainer`. CI builds it from nothing and runs `make test` in it.
 
 The tests never start a real service and never download a model. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the parts, and `AGENTS.md` for repository rules.

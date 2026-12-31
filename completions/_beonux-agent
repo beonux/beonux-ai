@@ -1,0 +1,5 @@
+#compdef beonux-agent
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Written by scripts/pages.py.
+_arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--version[show the version]'

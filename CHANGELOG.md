@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+### Highlights
+
+* **Answers without the internet**: Beonux AI answers on your computer, and nothing you ask leaves it.
+* **Off until you say yes**: nothing is downloaded, read or changed before you allow it.
+* **Agents ask first**: an agent such as Claude Code sees your screen only after you have said yes, and a Stop button stays in sight.
+
+### Changes
+
+- `beonux-assist parts` puts the parts of Beonux that answer a question first, for the search over everything that Beonux is made of. The model chooses among numbers, so it cannot name a part that is not there.
+- Both programs have a manual page, and bash, fish and zsh offer their commands and options on Tab. All of it is written from the programs. Both know `--version`.
+- `make install` takes a `PREFIX`. There is a recipe for Arch Linux, which is built, installed, asked and removed in a clean Arch Linux.
+- A release is rehearsed: source, list of files, checksums and text. A signed tag makes a draft, and the owner publishes it.
+- A container for developers, the reason for each thing that comes from others, and how to check who signed.
+- A report about security gets an answer within 14 days.
+- The report that only counted files of this repository is gone.
 - An agent asks for each terminal with `use_terminal`. Before the yes it sees nothing of it: neither a picture nor its title.
 - Beonux AI opens apps. Write `? open Files` in the launcher, or `? ouvre Fichiers`, and press Enter. It offers only apps that are installed, and nothing opens by itself.
 - A question that an agent takes back at once leaves the screen. It stayed there when the desktop had not yet said that it shows it.

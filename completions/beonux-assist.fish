@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Written by scripts/pages.py.
+complete -c beonux-assist -f
+complete -c beonux-assist -n __fish_use_subcommand -a ask -d 'Ask Beonux a question'
+complete -c beonux-assist -n __fish_use_subcommand -a suggest -d 'Suggest terminal commands for Shift+Tab'
+complete -c beonux-assist -n __fish_use_subcommand -a parts -d 'Put the parts of Beonux that answer a question first'
+complete -c beonux-assist -n __fish_use_subcommand -a policy -d 'See or change what Beonux AI may do'
+complete -c beonux-assist -n __fish_use_subcommand -a setup -d 'Download Beonux AI (1.12 GB) and turn it on'
+complete -c beonux-assist -n __fish_use_subcommand -s h -l help -d 'show this help message and exit'
+complete -c beonux-assist -n __fish_use_subcommand -l version -d 'show the version'
+complete -c beonux-assist -n '__fish_seen_subcommand_from ask' -s h -l help -d 'show this help message and exit'
+complete -c beonux-assist -n '__fish_seen_subcommand_from ask' -l json -d 'Answer for another program'
+complete -c beonux-assist -n '__fish_seen_subcommand_from suggest' -s h -l help -d 'show this help message and exit'
+complete -c beonux-assist -n '__fish_seen_subcommand_from suggest' -l json -d 'Answer for another program'
+complete -c beonux-assist -n '__fish_seen_subcommand_from parts' -s h -l help -d 'show this help message and exit'
+complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -s h -l help -d 'show this help message and exit'
+complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -l allow-read -x -a 'true false' -d 'Whether it may look for files of yours'
+complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -l allow-write -x -a 'true false' -d 'Whether it may change settings'
+complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -l exclude -x -d 'A path or a pattern that it never looks into'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -s h -l help -d 'show this help message and exit'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l url -x -d 'Load the model from this address instead'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l sha256 -x -d 'The checksum of that model'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l yes -d 'Download without asking'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l force -d 'Download again, also when the model is there'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l window -d 'Keep the window open at the end'

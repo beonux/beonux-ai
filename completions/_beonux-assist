@@ -1,0 +1,23 @@
+#compdef beonux-assist
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Written by scripts/pages.py.
+local -a commands=(
+    'ask:Ask Beonux a question'
+    'suggest:Suggest terminal commands for Shift+Tab'
+    'parts:Put the parts of Beonux that answer a question first'
+    'policy:See or change what Beonux AI may do'
+    'setup:Download Beonux AI (1.12 GB) and turn it on'
+)
+if (( CURRENT == 2 )); then
+    _describe command commands
+    _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--version[show the version]'
+    return
+fi
+case $words[2] in
+ask) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--json[Answer for another program]' '*:: :' ;;
+suggest) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--json[Answer for another program]' '*:: :' ;;
+parts) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '*:: :' ;;
+policy) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--allow-read[Whether it may look for files of yours]:value:(true false)' '--allow-write[Whether it may change settings]:value:(true false)' '--exclude[A path or a pattern that it never looks into]:value:()' '*:: :' ;;
+setup) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--url[Load the model from this address instead]:value:()' '--sha256[The checksum of that model]:value:()' '--yes[Download without asking]' '--force[Download again, also when the model is there]' '--window[Keep the window open at the end]' '*:: :' ;;
+esac

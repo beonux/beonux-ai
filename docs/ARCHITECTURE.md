@@ -54,7 +54,7 @@ The beonux-core image installs this repository as the package `beonux-ai`. The p
 
 These are open in the [Beonux plan](https://github.com/beonux/beonux-core/blob/feat/v0.0.1/docs/IMPLEMENTATION-PLAN.md):
 
-- Once the service is enabled it starts at every sign-in and keeps the model in memory.
+- Once the service is enabled it starts at every sign-in. The model leaves the memory five minutes after the last question, and the next one brings it back.
 
 These are open for `beonux-agent`:
 

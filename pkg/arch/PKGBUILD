@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=beonux-ai
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='The offline assistant of Beonux, off until you turn it on'
+arch=('any')
+url='https://github.com/beonux/beonux-ai'
+license=('MIT OR Apache-2.0')
+depends=('python' 'systemd')
+makedepends=()
+checkdepends=()
+optdepends=('llama-cpp: answers from the local model')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+# scripts/release.sh writes the checksum of a release into its own copy of this file.
+sha256sums=('SKIP')
+
+check() {
+    make -C "$srcdir/$pkgname-$pkgver" test-package
+}
+
+package() {
+    make -C "$srcdir/$pkgname-$pkgver" install DESTDIR="$pkgdir"
+}

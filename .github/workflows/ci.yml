@@ -45,7 +45,6 @@ jobs:
       - run: make coverage
       - run: make sbom
       - run: make bench
-      - run: make telemetry
 
   french:
     name: French

@@ -1,0 +1,83 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+.\" SPDX-License-Identifier: MIT OR Apache-2.0
+.\" Written by scripts/pages.py. Change the program or that script, not this page.
+.TH BEONUX-ASSIST 1 2026-12-31 "beonux-ai 0.0.1" "User Commands"
+.SH NAME
+beonux\-assist \- ask questions and get answers on this computer
+.SH SYNOPSIS
+.B beonux\-assist
+[\fIoptions\fR] \fIcommand\fR
+.SH DESCRIPTION
+Beonux AI answers on this computer and sends nothing anywhere. It is off until setup has loaded its model, once and after a question. What it knows about Beonux itself comes from a sheet of facts and needs no model.
+.SH COMMANDS
+.SS ask \fIquestion\fR
+Ask Beonux a question.
+Your question, in English or French.
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.TP
+\fB\-\-json\fR
+Answer for another program.
+.SS suggest \fIpartial\fR
+Suggest terminal commands for Shift+Tab.
+What is typed so far.
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.TP
+\fB\-\-json\fR
+Answer for another program.
+.SS parts \fIquestion\fR
+Put the parts of Beonux that answer a question first.
+The question. The parts to choose from are read as JSON from standard input.
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.SS policy
+See or change what Beonux AI may do.
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.TP
+\fB\-\-allow\-read\fR true|false
+Whether it may look for files of yours.
+.TP
+\fB\-\-allow\-write\fR true|false
+Whether it may change settings.
+.TP
+\fB\-\-exclude\fR EXCLUDE
+A path or a pattern that it never looks into.
+.SS setup
+Download Beonux AI (1.12 GB) and turn it on.
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.TP
+\fB\-\-url\fR URL
+Load the model from this address instead.
+.TP
+\fB\-\-sha256\fR SHA256
+The checksum of that model.
+.TP
+\fB\-\-yes\fR
+Download without asking.
+.TP
+\fB\-\-force\fR
+Download again, also when the model is there.
+.TP
+\fB\-\-window\fR
+Keep the window open at the end.
+.SH OPTIONS
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.TP
+\fB\-\-version\fR
+Show the version.
+.SH FILES
+~/.local/share/beonux/models/default.gguf is the model. ~/.config/beonux/ai\-policy.json holds what you allowed. beonux\-ai.service, a service of your own account, runs the model.
+.SH EXAMPLES
+beonux\-assist ask How do I lock the screen
+.SH SEE ALSO
+beonux\-agent(1), systemctl(1)

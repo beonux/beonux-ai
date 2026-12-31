@@ -126,6 +126,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Updates: look for one, try it, keep it or go back. | Maintenance |
 | [beonux-recovery](https://github.com/beonux/beonux-recovery) | Tools that repair a computer that does not start. | Maintenance |
 | [beonux-press](https://github.com/beonux/beonux-press) | Pictures, artwork and facts for reviewers. | Project |
+| [beonux-inventory](https://github.com/beonux/beonux-inventory) | Search everything that Beonux is made of. | System |
 | [beonux-i18n](https://github.com/beonux/beonux-i18n) | The words of every translation, their style rules and one check. | Project |
 | [.github](https://github.com/beonux/.github) | The page of the organisation and the rules of the community. | Project |
 
@@ -256,7 +257,10 @@ Report vulnerabilities through the [beonux-ai security policy](SECURITY.md), not
 ## Documentation
 
 - [The parts and where they go](docs/ARCHITECTURE.md)
-- [When something is wrong](docs/RUNBOOK.md)
+- [The manual, also for when something is wrong](docs/USER-MANUAL.md)
+- [Packaging](docs/PACKAGING.md)
+- [What comes from others, and why](docs/DEPENDENCIES.md)
+- [Check who signed it](docs/VERIFYING.md)
 - [Threat model](docs/THREAT_MODEL.md)
 - [Benchmarks](docs/BENCHMARKS.md)
 - [Comparison](docs/COMPARISON.md)

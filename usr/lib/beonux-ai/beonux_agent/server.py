@@ -5,6 +5,7 @@ It speaks the version without a handshake (2026-07-28) and those with one, to ea
 
 from __future__ import annotations
 
+import argparse
 import json
 import queue
 import sys
@@ -220,6 +221,14 @@ def agent_name(info: object) -> str:
     return tools.plain(name, 40) if isinstance(name, str) and tools.plain(name) else "An agent"
 
 
+def command_line() -> argparse.ArgumentParser:
+    """It has no option of its own: everything else comes from the agent that starts it."""
+    parser = argparse.ArgumentParser(prog="beonux-agent", description="Beonux: lets an agent that you start see and use your screen when you allow it")
+    parser.add_argument("--version", action="version", version=f"beonux-agent {VERSION}", help="show the version")
+    return parser
+
+
 def main() -> None:
     """Serve the agent that started this program."""
+    command_line().parse_args()
     Server(sys.stdin.buffer, sys.stdout.buffer).serve()

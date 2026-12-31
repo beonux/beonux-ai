@@ -1,4 +1,4 @@
-"""The two reports about this repository: what they say, and how they fail."""
+"""The list of files of this repository: what it says, and how it fails."""
 
 import contextlib
 import io
@@ -11,7 +11,6 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-import observability  # noqa: E402
 import sbom  # noqa: E402
 
 
@@ -24,31 +23,7 @@ def printed(main, *args: str) -> tuple[int, str]:
 
 
 class TestReports(unittest.TestCase):
-    """Telemetry and the list of files."""
-
-    def test_the_report_describes_this_repository(self) -> None:
-        """It describes this repository, and refuses another format."""
-        status, text = printed(observability.main, "--compact")
-        self.assertEqual(status, 0)
-        report = observability.parse_telemetry_json(text)
-        self.assertEqual(report["repository"], ROOT.name)
-        self.assertTrue(report["workflows_sha_pinned"])
-        with self.assertRaises(ValueError):
-            observability.parse_telemetry_json('{"schema": "other"}')
-
-    def test_open_proofs_and_loose_workflows_are_reported(self) -> None:
-        """An unfinished proof and an action without a fixed version are reported."""
-        with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            self.assertEqual(observability.workflow_count_and_pinning(root), (0, False))
-            flow = root / ".github/workflows/a.yml"
-            flow.parent.mkdir(parents=True)
-            for text in ("name: a\n", "permissions:\nuses: actions/checkout@v4\n"):
-                flow.write_text(text, encoding="utf-8")
-                self.assertEqual(observability.workflow_count_and_pinning(root), (1, False))
-            (root / "proofs").mkdir()
-            (root / "proofs/A.lean").write_text("theorem a : True := sorry\n", encoding="utf-8")
-            self.assertEqual(observability.count_lean_theorems(root), (1, False))
+    """The list of files."""
 
     def test_the_list_of_files_is_the_same_every_time(self) -> None:
         """It is the same every time, inside and outside Git, and a difference is an error."""

@@ -1,0 +1,22 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+.\" SPDX-License-Identifier: MIT OR Apache-2.0
+.\" Written by scripts/pages.py. Change the program or that script, not this page.
+.TH BEONUX-AGENT 1 2026-12-31 "beonux-ai 0.0.1" "User Commands"
+.SH NAME
+beonux\-agent \- lets an agent that you start see and use your screen when you allow it
+.SH SYNOPSIS
+.B beonux\-agent
+[\fIoptions\fR]
+.SH DESCRIPTION
+An agent that you start, such as Claude Code, starts this program and speaks with it over standard input and output, by the Model Context Protocol. The agent can see the screen or one window, and click and type, only after Beonux has asked you and you said yes. Agents are off until you turn them on in System Settings.
+.SH OPTIONS
+.TP
+\fB\-h, \-\-help\fR
+Show this help message and exit.
+.TP
+\fB\-\-version\fR
+Show the version.
+.SH EXAMPLES
+claude mcp add beonux beonux\-agent
+.SH SEE ALSO
+beonux\-assist(1)

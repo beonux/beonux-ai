@@ -6,7 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib/beonux-ai"))
 
-from beonux_agent.server import main  # noqa: E402
+from beonux_agent.server import command_line, main  # noqa: E402
+
+__all__ = ["command_line", "main"]
 
 if __name__ == "__main__":
     main()
