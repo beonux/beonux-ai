@@ -360,9 +360,9 @@ class TestAssist(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('{"allow_file_read": true,}', encoding="utf-8")
         self.assertFalse(json.loads(self.run_assist("policy"))["allow_file_read"])
-        self.run_assist("policy", "--allow-write", "true")
+        self.run_assist("policy", "--exclude", "~/Private")
         saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(saved, {"allow_file_read": False, "allow_settings_write": True})
+        self.assertEqual(saved, {"allow_file_read": False, "excluded_paths": ["~/.ssh", "~/.gnupg", "~/Private"]})
         self.assertTrue(path.with_name("ai-policy.json.unreadable").is_file())
 
     def test_suggests_and_can_be_told_not_to(self) -> None:
@@ -375,18 +375,9 @@ class TestAssist(unittest.TestCase):
 
     def test_a_choice_of_permissions_is_saved(self) -> None:
         """A choice is saved and read again."""
-        self.run_assist(
-            "policy",
-            "--allow-read",
-            "false",
-            "--allow-write",
-            "false",
-            "--exclude",
-            "~/Private",
-        )
+        self.run_assist("policy", "--allow-read", "false", "--exclude", "~/Private")
         policy = json.loads(self.run_assist("policy"))
         self.assertFalse(policy["allow_file_read"])
-        self.assertFalse(policy["allow_settings_write"])
         self.assertIn("~/Private", policy["excluded_paths"])
         self.assertIn("~/.ssh", policy["excluded_paths"])
 
@@ -587,7 +578,7 @@ class TestFiles(unittest.TestCase):
         page = (ROOT / "shell/PLUGINS/BeonuxAI/BeonuxAISettings.qml").read_text(encoding="utf-8")
         self.assertIn('command: ["beonux-assist", "policy"]', page)
         self.assertIn("root.allowFileRead = saved.allow_file_read", page)
-        self.assertIn("root.allowSettingsWrite = saved.allow_settings_write", page)
+        self.assertIn("property bool allowFileRead: false", page)
 
     def test_text_sizes_come_from_the_theme(self) -> None:
         """A number ignores the golden steps and the text size a person chose."""

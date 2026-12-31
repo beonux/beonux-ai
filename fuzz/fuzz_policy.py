@@ -46,7 +46,6 @@ def check(data: bytes) -> None:
         policy = assist.load_policy()
     missing = {
         "allow_file_read",
-        "allow_settings_write",
         "allow_command_suggest",
         "excluded_paths",
     } - set(policy)

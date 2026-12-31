@@ -250,7 +250,6 @@ def load_policy() -> dict:
     """Every permission. Nothing is allowed to read files before a person says so."""
     defaults = {
         "allow_file_read": False,
-        "allow_settings_write": False,
         "allow_command_suggest": True,
         "excluded_paths": ["~/.ssh", "~/.gnupg"],
     }
@@ -409,8 +408,6 @@ def cmd_policy(args: argparse.Namespace) -> int:
     change: dict = {}
     if args.allow_read is not None:
         change["allow_file_read"] = args.allow_read == "true"
-    if args.allow_write is not None:
-        change["allow_settings_write"] = args.allow_write == "true"
     if args.exclude:
         excl = list(load_policy()["excluded_paths"])
         if args.exclude not in excl:
@@ -561,7 +558,6 @@ def command_line() -> argparse.ArgumentParser:
 
     p_pol = sub.add_parser("policy", help="See or change what Beonux AI may do")
     p_pol.add_argument("--allow-read", choices=["true", "false"], help="Whether it may look for files of yours")
-    p_pol.add_argument("--allow-write", choices=["true", "false"], help="Whether it may change settings")
     p_pol.add_argument("--exclude", help="A path or a pattern that it never looks into")
 
     p_set = sub.add_parser("setup", help="Download Beonux AI (1.12 GB) and turn it on")

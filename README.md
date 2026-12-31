@@ -63,7 +63,7 @@
 The Beonux image will carry this repository as the package `beonux-ai`. To read or test the files, clone it:
 
 ```sh
-git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-ai.git
+git clone https://github.com/beonux/beonux-ai.git
 cd beonux-ai
 ```
 
@@ -139,9 +139,9 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Questions about Beonux | Answer from a sheet of facts in English and French, with the keys that the desktop uses. When only a part of a question is known, it says that it is not sure | Every phrase of the sheet is tested |
 | Other questions | Answer from the local model, which can be wrong | The words around it are tested, its answers are not |
 | Terminal | Suggest a command with Shift + Tab | Tested without a model |
-| Permissions | Turn off reading files or suggestions, and leave out folders | Tested |
+| Permissions | Allow it to look for your files, which is off at first, and leave out folders | Tested |
 | Model | Refuse a download whose SHA-256 differs | Tested |
-| Agents that you start | `beonux-agent` lets a program such as Claude Code or Codex see the screen, and click and type when you allow that too | Tested against a pretend desktop. The desktop's side comes with the next image |
+| Agents that you start | `beonux-agent` lets a program such as Claude Code or Codex see the screen, and click and type when you allow that too | Tested against a pretend desktop, and tried on a running image with a test program. No real agent was tried yet |
 | System Settings | A page of its own, and a choice during setup | Planned |
 
 ---
@@ -266,7 +266,7 @@ Report vulnerabilities through the [beonux-ai security policy](SECURITY.md), not
 - [Comparison](docs/COMPARISON.md)
 - [Development](DEVELOPMENT.md)
 - [Contributing](CONTRIBUTING.md)
-- [The Beonux plan](https://github.com/beonux/beonux-core/blob/feat/v0.0.1/docs/IMPLEMENTATION-PLAN.md)
+- [The Beonux plan](https://github.com/beonux/beonux-core/blob/main/docs/IMPLEMENTATION-PLAN.md)
 
 ---
 

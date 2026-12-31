@@ -7,11 +7,12 @@ All notable changes to this project will be documented in this file.
 ### Highlights
 
 * **Answers without the internet**: Beonux AI answers on your computer, and nothing you ask leaves it.
-* **Off until you say yes**: nothing is downloaded, read or changed before you allow it.
+* **Off until you say yes**: nothing is downloaded or read before you allow it, and it never changes a setting.
 * **Agents ask first**: an agent such as Claude Code sees your screen only after you have said yes, and a Stop button stays in sight.
 
 ### Changes
 
+- The permission to change settings is gone. It was offered, saved and never asked for: the assistant cannot change one. The page of the launcher no longer shows for a moment that files may be read when they may not.
 - `beonux-assist parts` puts the parts of Beonux that answer a question first, for the search over everything that Beonux is made of. The model chooses among numbers, so it cannot name a part that is not there.
 - Both programs have a manual page, and bash, fish and zsh offer their commands and options on Tab. All of it is written from the programs. Both know `--version`.
 - `make install` takes a `PREFIX`. There is a recipe for Arch Linux, which is built, installed, asked and removed in a clean Arch Linux.

@@ -4,6 +4,7 @@
 
 import contextlib
 import io
+import re
 import runpy
 import shutil
 import subprocess
@@ -62,6 +63,14 @@ class PagesTests(unittest.TestCase):
                     self.assertIn(f"-l {option.option_strings[-1][2:]}", found[f"completions/{name}.fish"])
             for command in commands:
                 self.assertTrue(all(command in text for text in (*texts, found[f"completions/{name}.fish"])), command)
+
+    def test_no_permission_is_offered_that_nothing_asks_for(self) -> None:
+        """There was one to change settings, and the assistant cannot change any."""
+        program = (ROOT / "usr/bin/beonux-assist").read_text(encoding="utf-8")
+        offered = set(re.findall(r'^        "(allow_\w+)": ', program, re.MULTILINE))
+        asked = set(re.findall(r'policy(?:\.get\(|\[)"(allow_\w+)"', program))
+        self.assertTrue(offered)
+        self.assertEqual(offered, asked)
 
     def test_a_shell_that_is_here_can_read_its_file(self) -> None:
         """bash, fish and zsh, as far as this computer has them."""

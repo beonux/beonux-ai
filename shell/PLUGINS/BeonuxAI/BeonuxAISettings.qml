@@ -10,8 +10,7 @@ Column {
     spacing: Theme.spacingM
 
     property var pluginService: null
-    property bool allowFileRead: true
-    property bool allowSettingsWrite: false
+    property bool allowFileRead: false
     property string excludedPathInput: ""
 
     // Show the saved choices, not the defaults.
@@ -23,7 +22,6 @@ Column {
                 try {
                     const saved = JSON.parse(this.text)
                     root.allowFileRead = saved.allow_file_read
-                    root.allowSettingsWrite = saved.allow_settings_write
                 } catch (e) {
                     console.warn("Beonux AI: the saved permissions could not be read")
                 }
@@ -44,16 +42,6 @@ Column {
             root.allowFileRead = checked
             checked = Qt.binding(() => root.allowFileRead)
             Quickshell.execDetached(["beonux-assist", "policy", "--allow-read", checked ? "true" : "false"])
-        }
-    }
-
-    CheckBox {
-        text: I18n.trFor("beonuxAI", "Let Beonux AI change system settings when you ask")
-        checked: root.allowSettingsWrite
-        onToggled: {
-            root.allowSettingsWrite = checked
-            checked = Qt.binding(() => root.allowSettingsWrite)
-            Quickshell.execDetached(["beonux-assist", "policy", "--allow-write", checked ? "true" : "false"])
         }
     }
 

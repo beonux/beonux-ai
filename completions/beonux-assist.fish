@@ -16,7 +16,6 @@ complete -c beonux-assist -n '__fish_seen_subcommand_from suggest' -l json -d 'A
 complete -c beonux-assist -n '__fish_seen_subcommand_from parts' -s h -l help -d 'show this help message and exit'
 complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -s h -l help -d 'show this help message and exit'
 complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -l allow-read -x -a 'true false' -d 'Whether it may look for files of yours'
-complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -l allow-write -x -a 'true false' -d 'Whether it may change settings'
 complete -c beonux-assist -n '__fish_seen_subcommand_from policy' -l exclude -x -d 'A path or a pattern that it never looks into'
 complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -s h -l help -d 'show this help message and exit'
 complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l url -x -d 'Load the model from this address instead'

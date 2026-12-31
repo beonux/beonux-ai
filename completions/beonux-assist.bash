@@ -8,7 +8,7 @@ _beonux_assist() {
     ask) words='-h --help --json' ;;
     suggest) words='-h --help --json' ;;
     parts) words='-h --help' ;;
-    policy) words='-h --help --allow-read --allow-write --exclude' ;;
+    policy) words='-h --help --allow-read --exclude' ;;
     setup) words='-h --help --url --sha256 --yes --force --window' ;;
     *) words='ask suggest parts policy setup -h --help --version' ;;
     esac

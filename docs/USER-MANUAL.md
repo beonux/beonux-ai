@@ -24,7 +24,7 @@ It can be wrong. What it says about Beonux comes from a sheet that we wrote; eve
 
 ## What it may do
 
-It reads no file of yours and changes no setting before you allow it, in System Settings or here:
+It never changes a setting or runs a command. It reads no file of yours before you allow it, in System Settings or here:
 
 ```sh
 beonux-assist policy
