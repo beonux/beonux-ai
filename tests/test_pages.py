@@ -75,9 +75,9 @@ class PagesTests(unittest.TestCase):
         """And the commands before one is typed."""
         for typed, wanted in (("beonux-assist po", "policy"), ("beonux-assist setup --f", "--force"), ("beonux-agent --v", "--version")):
             words = typed.split()
-            script = (f"mapfile() {{ :; }}; source completions/{words[0]}.bash; COMP_WORDS=({typed}); COMP_CWORD={len(words) - 1}; "
+            file = (ROOT / f"completions/{words[0]}.bash").read_text(encoding="utf-8").replace("local words", ":")
+            script = (f"complete() {{ :; }}\nmapfile() {{ :; }}\n{file}\nCOMP_WORDS=({typed}); COMP_CWORD={len(words) - 1}; "
                       f"_{words[0].replace('-', '_')}; compgen -W \"$words\" -- {words[-1]}")
-            script = script.replace("source completions", "source <(sed 's/local words/:/' completions").replace(".bash;", ".bash);", 1)
             said = subprocess.run(["bash", "-c", script], cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(said.stdout.split(), [wanted], said.stderr)
 

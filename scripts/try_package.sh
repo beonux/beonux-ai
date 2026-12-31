@@ -15,7 +15,7 @@ cp "$from/PKGBUILD" "$from/$name-$version"*.tar.gz "$work"
 depends=() makedepends=() checkdepends=()
 # shellcheck source=/dev/null
 . "$work/PKGBUILD"
-pacman -Syu --needed --noconfirm "${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}" > /dev/null
+pacman -Syu --needed --noconfirm "${depends[@]}" ${makedepends[@]+"${makedepends[@]}"} ${checkdepends[@]+"${checkdepends[@]}"} > /dev/null
 # makepkg refuses to be root.
 chown -R nobody "$work"
 (cd "$work" && runuser -u nobody -- env HOME="$work" makepkg)
