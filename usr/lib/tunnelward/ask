@@ -9,8 +9,10 @@ tunnelward-guard starts this program for each question. It writes the question o
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
+import re
 import socket
 import sys
 import time
@@ -18,29 +20,76 @@ import time
 QUESTION = "tunnelward-guard/ask.v1"
 # Seconds: the guard gives up after 120. Another question may be on the screen before this one.
 PATIENCE, AGAIN = 115, 0.3
-# The desktop shows 1200 letters of what a tool is given. Each of at most eight parts has its share of them: its name,
-# its value, and for both the words that say how much is missing.
-ROOM, PARTS, NAME, MISSING = 1180, 8, 40, 15
+# The desktop shows 1200 letters of what a tool is given. Short parts are shown whole, and the long ones share the rest.
+# A name that is cut has 40 letters, and the words that say how much is missing at most 20.
+ROOM, NAME, MISSING = 1180, 40, 20
+# A part that is cut needs this much, or its name alone would fill the line.
+LEAST = NAME + 2 * MISSING + 22
+# So many spaces beside each other are written out. More of them are counted, as they could make a line of their own.
+SPACES = 8
+WRITTEN = {"\\": "\\\\", "\n": "\\n", "\r": "\\r"}
+# Signs without a picture that Python takes for printable ones: they hide, or change the letter before them.
+UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
 
-def shortened(text: str, room: int) -> str:
-    """The beginning of a text on one line, and how many letters are left out."""
-    line = text.replace("\\", "\\\\").replace("\r", "\\r").replace("\n", "\\n")
-    return line if len(line) <= room else f"{line[:room]}… (+{len(line) - room})"
+class TooMuch(ValueError):
+    """More is given to the tool than a person can be shown."""
+
+
+def spelled(text: str) -> list[str]:
+    """The signs of a text as a person can see them: one that cannot be seen is written as its number."""
+    signs: list[str] = []
+    for run in re.findall(rf" {{{SPACES + 1},}}|.", text, re.DOTALL):
+        if len(run) > 1:
+            signs.append(f"\\u{{20}}×{len(run)}")
+        elif run in WRITTEN:
+            signs.append(WRITTEN[run])
+        elif run.isprintable() and not UNSEEN.match(run):
+            signs.append(run)
+        else:
+            signs.append(f"\\u{{{ord(run):x}}}")
+    return signs
+
+
+def upto(signs: list[str], room: int) -> int:
+    """How many of the first signs have room."""
+    ends = itertools.accumulate(map(len, signs))
+    return sum(1 for _ in itertools.takewhile(lambda end: end <= room, ends))
+
+
+def shortened(signs: list[str], room: int) -> str:
+    """A text, or its beginning, how many signs are left out, and its end."""
+    if sum(map(len, signs)) <= room:
+        return "".join(signs)
+    first, last = upto(signs, room - room // 3), upto(signs[::-1], room // 3)
+    return f"{''.join(signs[:first])}… (+{len(signs) - first - last}) …{''.join(signs[len(signs) - last:])}"
+
+
+def share_of(lengths: list[int], room: int) -> int:
+    """The longest line for which there is room when no line is longer."""
+    for number, length in enumerate(ordered := sorted(lengths)):
+        share = room // (len(ordered) - number)
+        if length > share:
+            return share
+        room -= length
+    return ROOM
 
 
 def about(arguments: object) -> str:
     """What the tool is given: a line for each part, so that none can push another out of sight."""
-    if not isinstance(arguments, dict):
-        return "" if arguments is None else shortened(json.dumps(arguments, ensure_ascii=False), ROOM - MISSING)
-    parts = list(arguments.items())
-    shown, left = parts[:PARTS], len(parts) - PARTS
-    room = ROOM // max(len(shown), 1) - NAME - 2 * MISSING - 3
+    if arguments is None:
+        return ""
+    parts = arguments.items() if isinstance(arguments, dict) else [("", arguments)]
     lines = []
-    for name, value in shown:
+    for name, value in parts:
         text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-        lines.append(f"{shortened(str(name), NAME)}: {shortened(text, room)}")
-    return "\n".join([*lines, f"… (+{left})"] if left > 0 else lines)
+        lines.append((f"{shortened(spelled(str(name)), NAME)}: " if name else "", spelled(text)))
+    lengths = [len(name) + sum(map(len, value)) for name, value in lines]
+    share = share_of(lengths, ROOM - len(lines))
+    if share < min(LEAST, max(lengths, default=0)):
+        raise TooMuch("a person cannot be shown so many parts")
+    return "\n".join(name + shortened(value, share - len(name) - (MISSING if length > share else 0))
+                     for (name, value), length in zip(lines, lengths, strict=True))
 
 
 def call_in(text: str) -> dict[str, str]:
@@ -61,7 +110,7 @@ def asked(call: dict[str, str], until: float) -> str:
         for line in desktop.makefile(encoding="utf-8"):
             message = json.loads(line)
             if "Err" in message:
-                return message["Err"].partition(":")[0]
+                return "busy" if message["Err"].startswith("busy:") else ""
             if "BeonuxToolAnswered" in message:
                 return message["BeonuxToolAnswered"]["said"] or ""
     return ""

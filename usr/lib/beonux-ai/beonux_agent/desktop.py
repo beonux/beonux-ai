@@ -278,6 +278,7 @@ class Desktop:
     def open_terminal(self, call: Call, window: int) -> None:
         """Have the person asked for this one terminal, and wait for their answer."""
         self.allow(call)
+        touched = self.was_touched
         try:
             if self.has_terminal(call, window):
                 return
@@ -289,9 +290,10 @@ class Desktop:
             # The desktop may have the question, although it has not said so yet.
             self.withdraw()
             raise
-        # The desktop knows the answer. After a yes it has the word for it, and the hand of the person did no harm.
+        # The desktop knows the answer. After a yes it has the word for it, and the hand that gave it did no harm. What the
+        # person touched before the question still needs a new picture.
         self.ask(call, {"Terminal": {"window": window}})
-        self.was_touched = False
+        self.was_touched = touched
 
     def has_terminal(self, call: Call, window: int) -> bool:
         """Say whether this terminal has its yes already. If not, the person sees the question now."""

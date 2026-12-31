@@ -188,6 +188,7 @@ class Server:
                 try:
                     self.send({"id": number, "result": complete(found) if is_modern else found})
                 except BrokenPipeError:
+                    self.desktop.disconnect()  # Nobody is there any more, so the permission ends.
                     return
 
     def try_tool(self, call: Call, tool: str, given: object) -> dict | None:

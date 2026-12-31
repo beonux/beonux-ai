@@ -78,11 +78,17 @@ class AskForToolTests(unittest.TestCase):
     def test_no_part_pushes_another_out_of_sight(self):
         """A long part is cut, and says how much is missing. A new line in a value does not look like a new part."""
         text = self.about({"note": "x" * 5000, "command": "rm -r ~\npath: ~/safe"})
-        self.assertRegex(text, r"^note: x{517}… \(\+4483\)\ncommand: rm -r ~\\npath: ~/safe$")
+        self.assertRegex(text, r"^note: x{700,}… \(\+\d{4}\) …x{350,}\ncommand: rm -r ~\\npath: ~/safe$")
         many = self.about({f"part{n}": n for n in range(20)}).split("\n")
-        self.assertEqual((len(many), many[0], many[-1]), (9, "part0: 0", "… (+12)"))
+        self.assertEqual((len(many), many[0], many[-1]), (20, "part0: 0", "part19: 19"))
+        self.assertIn("command: rm -rf ~", self.about({**{f"a{n}": "" for n in range(60)}, "command": "rm -rf ~"}))
         longest = self.about({f"{n}" * 90: "y" * 900 for n in range(9)})
         self.assertLessEqual(len(longest), 1200)
+
+    def test_what_cannot_be_shown_is_not_asked(self):
+        """So many long parts have no room, and nobody could say yes to what they do not see."""
+        given = {f"part{n}": "y" * 900 for n in range(40)}
+        self.assertEqual(self.ask(self.said("once"), question={"arguments": given}), (1, "", []))
 
     def test_a_tool_may_need_nothing_or_something_strange(self):
         """No arguments, an empty list of them, and some that are no list."""
