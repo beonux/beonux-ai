@@ -15,7 +15,7 @@ check:
 	@python3 scripts/check_names.py
 	@python3 -I scripts/check_links.py
 	@python3 -I scripts/check_versions.py
-	@python3 -m py_compile usr/bin/beonux-assist usr/bin/beonux-agent usr/lib/beonux-ai/beonux_agent/*.py scripts/*.py fuzz/*.py
+	@python3 -m py_compile usr/bin/beonux-assist usr/bin/beonux-agent usr/lib/tunnelward/ask usr/lib/beonux-ai/beonux_agent/*.py scripts/*.py fuzz/*.py
 	@python3 -I scripts/check_inventory.py
 	@python3 scripts/pages.py check
 	@bash -n scripts/bench.sh scripts/release.sh scripts/try_package.sh pkg/arch/PKGBUILD
@@ -37,8 +37,9 @@ install:
 	@install -d "$(BASE)/bin" "$(BASE)/lib/beonux-ai/beonux_agent" "$(DESTDIR)/usr/lib/systemd/user" \
 		"$(BASE)/share/applications" "$(BASE)/share/beonux/ai" "$(PLUGINS)/BeonuxAI/translations" \
 		"$(BASE)/share/man/man1" "$(BASE)/share/licenses/beonux-ai" "$(BASE)/share/bash-completion/completions" \
-		"$(BASE)/share/fish/vendor_completions.d" "$(BASE)/share/zsh/site-functions"
+		"$(BASE)/share/fish/vendor_completions.d" "$(BASE)/share/zsh/site-functions" "$(DESTDIR)/usr/lib/tunnelward"
 	@install -m0755 usr/bin/beonux-assist usr/bin/beonux-agent "$(BASE)/bin/"
+	@install -m0755 usr/lib/tunnelward/ask "$(DESTDIR)/usr/lib/tunnelward/"
 	@install -m0644 usr/lib/beonux-ai/beonux_agent/*.py "$(BASE)/lib/beonux-ai/beonux_agent/"
 	@install -m0644 usr/lib/systemd/user/beonux-ai.service "$(DESTDIR)/usr/lib/systemd/user/"
 	@install -m0644 usr/share/applications/beonux-ai-setup.desktop "$(BASE)/share/applications/"

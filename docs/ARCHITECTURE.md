@@ -6,6 +6,7 @@
 | Service | `usr/lib/systemd/user/beonux-ai.service` | Runs `llama-server` with the model for one person, on the socket `$XDG_RUNTIME_DIR/beonux-ai/model.sock` |
 | Plugin | `shell/PLUGINS/BeonuxAI` | Shows answers in the search panel of the Beonux shell |
 | Door for agents | `usr/bin/beonux-agent`, `usr/lib/beonux-ai/beonux_agent` | Lets an agent that the person starts see the screen, and use it with a second yes, over the Model Context Protocol |
+| Question about a tool | `usr/lib/tunnelward/ask` | The guard of tools starts it for each question. It has the desktop ask the person, and writes one word: `once`, `session` or `no`. Without a word the guard does not pass the call |
 | Setup entry | `usr/share/applications/beonux-ai-setup.desktop` | Starts the download from the launcher |
 
 ## Data

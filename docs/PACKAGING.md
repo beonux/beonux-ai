@@ -30,6 +30,7 @@ make uninstall DESTDIR=/the/folder/of/your/package
 | File | Why there |
 | :--- | :--- |
 | `/usr/bin/beonux-assist`, `/usr/bin/beonux-agent` | The two programs |
+| `/usr/lib/tunnelward/ask` | Asks the person before an agent uses a tool. Only `tunnelward-guard` starts it |
 | `/usr/lib/beonux-ai/` | The modules of the agent |
 | `/usr/share/beonux/ai/help.json` | The sheet of facts |
 | `/usr/share/applications/`, `/usr/share/man/man1/`, `/usr/share/licenses/beonux-ai/` | The entry for the set-up, the manual pages, the licences |

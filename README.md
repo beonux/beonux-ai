@@ -142,7 +142,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Permissions | Allow it to look for your files, which is off at first, and leave out folders | Tested |
 | Model | Refuse a download whose SHA-256 differs | Tested |
 | Agents that you start | `beonux-agent` lets a program such as Claude Code or Codex see the screen, and click and type when you allow that too | Tested against a pretend desktop, and tried on a running image with a test program. No real agent was tried yet |
-| System Settings | A page of its own, and a choice during setup | Planned |
+| System Settings | A page for the assistant itself, and a choice during setup | Planned |
 
 ---
 

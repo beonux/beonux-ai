@@ -1,0 +1,87 @@
+#!/usr/bin/python3 -IB
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+"""Have the desktop ask the person whether an agent may call a tool.
+
+tunnelward-guard starts this program for each question. It writes the question on standard input, as JSON
+(tunnelward-guard/ask.v1), and reads one word: once, session or no. No word means that nobody answered.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import sys
+import time
+
+QUESTION = "tunnelward-guard/ask.v1"
+# Seconds: the guard gives up after 120. Another question may be on the screen before this one.
+PATIENCE, AGAIN = 115, 0.3
+# The desktop shows 1200 letters of what a tool is given. Each of at most eight parts has its share of them: its name,
+# its value, and for both the words that say how much is missing.
+ROOM, PARTS, NAME, MISSING = 1180, 8, 40, 15
+
+
+def shortened(text: str, room: int) -> str:
+    """The beginning of a text on one line, and how many letters are left out."""
+    line = text.replace("\\", "\\\\").replace("\r", "\\r").replace("\n", "\\n")
+    return line if len(line) <= room else f"{line[:room]}… (+{len(line) - room})"
+
+
+def about(arguments: object) -> str:
+    """What the tool is given: a line for each part, so that none can push another out of sight."""
+    if not isinstance(arguments, dict):
+        return "" if arguments is None else shortened(json.dumps(arguments, ensure_ascii=False), ROOM - MISSING)
+    parts = list(arguments.items())
+    shown, left = parts[:PARTS], len(parts) - PARTS
+    room = ROOM // max(len(shown), 1) - NAME - 2 * MISSING - 3
+    lines = []
+    for name, value in shown:
+        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        lines.append(f"{shortened(str(name), NAME)}: {shortened(text, room)}")
+    return "\n".join([*lines, f"… (+{left})"] if left > 0 else lines)
+
+
+def call_in(text: str) -> dict[str, str]:
+    """The call that a question of the guard is about, as the desktop wants it."""
+    question = json.loads(text)
+    if question["schema"] != QUESTION:
+        raise ValueError(question["schema"])
+    names = {part: str(question[part] or "?") for part in ("server", "agent", "tool")}
+    return {**names, "about": about(question["arguments"])}
+
+
+def asked(call: dict[str, str], until: float) -> str:
+    """What the person said. Empty when they said nothing, or nobody can ask them."""
+    with socket.socket(socket.AF_UNIX) as desktop:
+        desktop.settimeout(max(until - time.monotonic(), AGAIN))
+        desktop.connect(os.environ["NIRI_SOCKET"])
+        desktop.sendall(json.dumps({"BeonuxTool": {"Ask": call}}).encode() + b"\n")
+        for line in desktop.makefile(encoding="utf-8"):
+            message = json.loads(line)
+            if "Err" in message:
+                return message["Err"].partition(":")[0]
+            if "BeonuxToolAnswered" in message:
+                return message["BeonuxToolAnswered"]["said"] or ""
+    return ""
+
+
+def main() -> int:
+    """Ask, and write the word. Wait while the person answers something else."""
+    until = time.monotonic() + PATIENCE
+    try:
+        call = call_in(sys.stdin.read())
+        while (said := asked(call, until)) == "busy" and time.monotonic() < until:
+            time.sleep(AGAIN)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as fault:
+        print(f"ask: {fault!r}", file=sys.stderr)
+        return 1
+    if said not in ("once", "session", "no"):
+        return 1
+    print(said)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

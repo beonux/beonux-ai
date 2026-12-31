@@ -20,6 +20,8 @@ UNDER_PREFIX = {
         "bin/{}", "share/man/man1/{}.1", "share/bash-completion/completions/{}",
         "share/fish/vendor_completions.d/{}.fish", "share/zsh/site-functions/_{}")),
 }
+# The guard of tools looks for this program only here.
+ASK = "usr/lib/tunnelward/ask"
 SERVICE, PLUGIN = "usr/lib/systemd/user/beonux-ai.service", "usr/lib/beonux-shell/PLUGINS/BeonuxAI/"
 
 
@@ -27,7 +29,7 @@ def faults_in(stage: Path, prefix: str) -> list[str]:
     """What is wrong with the files under `stage`."""
     home = prefix.strip("/")
     found = {str(path.relative_to(stage)) for path in stage.rglob("*") if path.is_file()}
-    wanted = {SERVICE, f"{PLUGIN}plugin.json", *(f"{home}/{name}" for name in UNDER_PREFIX)}
+    wanted = {SERVICE, ASK, f"{PLUGIN}plugin.json", *(f"{home}/{name}" for name in UNDER_PREFIX)}
     others = {name for name in found - wanted if not name.startswith(PLUGIN)}
     if wanted - found or others:
         return [f"missing {sorted(wanted - found)}, not expected {sorted(others)}"]
