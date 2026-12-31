@@ -69,7 +69,7 @@ systemctl --user disable --now beonux-ai.service
 rm -r ~/.local/share/beonux/models ~/.config/beonux/ai-policy.json
 ```
 
-If you installed Beonux AI from its source, `sudo make uninstall` in that folder takes out the programs, each file by its name.
+If you installed Beonux AI from its source, run `sudo make uninstall` in that folder. It removes each program by its name.
 
 ## Come from another assistant
 
