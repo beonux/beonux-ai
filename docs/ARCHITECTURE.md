@@ -16,7 +16,7 @@
 | Model (1.12 GB) | `~/.local/share/beonux/models/default.gguf` | until you delete it |
 | Permissions | `~/.config/beonux/ai-policy.json` | until you delete it |
 
-Questions and answers are not saved.
+Beonux AI saves no question and no answer. The launcher, in which questions are typed, remembers the last 50 searches until that is switched off.
 
 ## The door for agents
 
@@ -59,6 +59,6 @@ These are open in the [Beonux plan](https://github.com/beonux/beonux-core/blob/m
 
 These are open for `beonux-agent`:
 
-- It was tested against a pretend desktop only. The side of the real one is being made in makiniri.
-- Claude Code and Codex accept it with one command. A conversation through it was not tried yet.
+- It was tested against a pretend desktop, and tried on a running image with a test program. No real agent has used it there yet.
+- Claude Code and Codex accept it with one command.
 - It has no Lean proof. It is written in Python, and Anneal reads Rust.

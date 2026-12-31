@@ -32,12 +32,12 @@ beonux-assist policy --allow-read true
 beonux-assist policy --exclude "~/Private"
 ```
 
-## Let an agent see your screen
+## Let an agent see your screen <!-- not yet -->
 
 An agent is a program such as Claude Code. Turn agents on in System Settings, then tell yours to start `beonux-agent`. For Claude Code:
 
 ```sh
-claude mcp add beonux beonux-agent
+claude mcp add --scope user beonux-screen -- beonux-agent
 ```
 
 Beonux asks you before the agent sees anything, and a Stop button stays in the bar while it works.

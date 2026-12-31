@@ -32,7 +32,7 @@ AROUND = {
         ("DESCRIPTION", "An agent that you start, such as Claude Code, starts this program and speaks with it over standard input and output, "
          "by the Model Context Protocol. The agent can see the screen or one window, and click and type, only after Beonux has asked you "
          "and you said yes. Agents are off until you turn them on in System Settings."),
-        ("EXAMPLES", "claude mcp add beonux beonux-agent"),
+        ("EXAMPLES", "claude mcp add --scope user beonux-screen -- beonux-agent"),
         ("SEE ALSO", "beonux-assist(1)"),
     ],
 }
