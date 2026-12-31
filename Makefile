@@ -1,4 +1,4 @@
-.PHONY: check test test-package install verify-install coverage bench sbom complexity pages licences
+.PHONY: check test test-package install uninstall verify-install coverage bench sbom complexity pages licences
 
 export PYTHONDONTWRITEBYTECODE := 1
 export PYTHONPYCACHEPREFIX := /tmp/beonux-ai-pycache
@@ -52,6 +52,10 @@ install:
 		install -m0644 "completions/$$name.fish" "$(BASE)/share/fish/vendor_completions.d/" && \
 		install -m0644 "completions/_$$name" "$(BASE)/share/zsh/site-functions/" || exit 1; \
 	done
+
+# Each file that `install` wrote, by its name. No folder, and no choice of a person.
+uninstall:
+	@python3 scripts/uninstall.py "$(or $(DESTDIR),/)" "$(PREFIX)"
 
 verify-install:
 	@$(MAKE) --no-print-directory verify-prefix PREFIX=/usr

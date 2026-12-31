@@ -12,6 +12,7 @@ There is no recipe for Debian, Fedora, Homebrew or Nix, on purpose. The assistan
 | :--- | :--- |
 | `beonux-ai-VERSION.tar.gz` | The source, as Git has it at the tag. There is nothing to compile |
 | `beonux-ai-VERSION.spdx.json` | Every file with its checksum |
+| `beonux-ai-VERSION.cdx.json` | The same list in the form CycloneDX, for programs that read only that one |
 | `PKGBUILD` | The recipe, with the checksum of this release |
 | `SHA256SUMS` | The checksums of all of them |
 
@@ -21,7 +22,10 @@ There is no recipe for Debian, Fedora, Homebrew or Nix, on purpose. The assistan
 
 ```sh
 make install DESTDIR=/the/folder/of/your/package
+make uninstall DESTDIR=/the/folder/of/your/package
 ```
+
+`uninstall` takes out the files that `install` wrote, each by its name. It deletes no folder, and leaves what somebody else put there.
 
 | File | Why there |
 | :--- | :--- |

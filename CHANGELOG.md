@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- `make uninstall` takes out each file that `make install` wrote, by its name. The model, your choices and files of
+  others stay.
+- A release lists its files as CycloneDX too, beside SPDX.
 - The permission to change settings is gone. It was offered, saved and never asked for: the assistant cannot change one. The page of the launcher no longer shows for a moment that files may be read when they may not.
 - `beonux-assist parts` puts the parts of Beonux that answer a question first, for the search over everything that Beonux is made of. The model chooses among numbers, so it cannot name a part that is not there.
 - Both programs have a manual page, and bash, fish and zsh offer their commands and options on Tab. All of it is written from the programs. Both know `--version`.

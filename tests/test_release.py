@@ -28,11 +28,11 @@ class TestRelease(unittest.TestCase):
         return run(NAME, part, script=ROOT / "scripts/release.sh", DIST=str(self.dist))
 
     def test_the_checksums_fit_the_files_and_the_recipe(self) -> None:
-        """Four files, and the recipe has the checksum of the source."""
+        """Five files, and the recipe has the checksum of the source."""
         said = self.make("sums")
         self.assertEqual(said.returncode, 0, said.stderr)
         sums = dict(reversed(line.split()) for line in (self.dist / "SHA256SUMS").read_text().splitlines())
-        self.assertEqual(sorted(sums), ["PKGBUILD", f"{NAME}-0.0.1.spdx.json", f"{NAME}-0.0.1.tar.gz"])
+        self.assertEqual(sorted(sums), ["PKGBUILD", f"{NAME}-0.0.1.cdx.json", f"{NAME}-0.0.1.spdx.json", f"{NAME}-0.0.1.tar.gz"])
         self.assertIn(f"sha256sums=('{sums[f'{NAME}-0.0.1.tar.gz']}')", (self.dist / "PKGBUILD").read_text())
 
     def test_the_notes_are_those_of_this_version(self) -> None:
