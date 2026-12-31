@@ -1,4 +1,4 @@
-.PHONY: check test install verify-install coverage bench sbom telemetry
+.PHONY: check test install verify-install coverage bench sbom telemetry complexity
 
 export PYTHONDONTWRITEBYTECODE := 1
 export PYTHONPYCACHEPREFIX := /tmp/beonux-ai-pycache
@@ -56,3 +56,7 @@ sbom:
 
 telemetry:
 	@python3 scripts/observability.py
+
+# It needs rust-code-analysis-cli 0.0.25.
+complexity:
+	@python3 -I scripts/complexity_check.py
