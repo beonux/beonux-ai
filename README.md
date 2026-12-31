@@ -189,7 +189,7 @@ The setup downloads [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-
 
 ### Agents ask before they look or click
 
-An agent that you start can ask for a picture of the screen or of one window, and for the list of windows. This is off until you turn on "Agents may ask to see the screen" in System Settings, on the page Privacy & security. Then Beonux asks you first. A Stop button stays on the screen while the agent may look. After a no or a Stop, Beonux does not ask you again for that agent until you start it anew.
+An agent that you start can ask for a picture of the screen or of one window, and for the list of windows. This is off until you turn on "Agents may ask to see and use the screen" in System Settings, on the page Privacy & security. Then Beonux asks you first. A Stop button stays on the screen while the agent may look. After a no or a Stop, Beonux does not ask you again for that agent until you start it anew.
 
 Clicking and typing need a yes of their own. Beonux asks for it when the agent first wants to click or type, and you can answer that it may only look. An agent acts only on what it has seen: when a window moved, or when you touched the computer in between, it has to look again first. Terminals, System Settings, passwords and the desktop itself stay yours.
 
@@ -263,6 +263,7 @@ Report vulnerabilities through the [beonux-ai security policy](SECURITY.md), not
 - [What comes from others, and why](docs/DEPENDENCIES.md)
 - [Check who signed it](docs/VERIFYING.md)
 - [Threat model](docs/THREAT_MODEL.md)
+- [Decisions](docs/adr/README.md)
 - [Benchmarks](docs/BENCHMARKS.md)
 - [Comparison](docs/COMPARISON.md)
 - [Development](DEVELOPMENT.md)
