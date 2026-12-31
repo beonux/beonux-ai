@@ -4,7 +4,7 @@
 complete -c beonux-assist -f
 complete -c beonux-assist -n __fish_use_subcommand -a ask -d 'Ask Beonux a question'
 complete -c beonux-assist -n __fish_use_subcommand -a suggest -d 'Suggest terminal commands for Shift+Tab'
-complete -c beonux-assist -n __fish_use_subcommand -a parts -d 'Put the parts of Beonux that answer a question first'
+complete -c beonux-assist -n __fish_use_subcommand -a parts -d 'Put the parts of Beonux that answer a question first, both read as JSON from standard input'
 complete -c beonux-assist -n __fish_use_subcommand -a policy -d 'See or change what Beonux AI may do'
 complete -c beonux-assist -n __fish_use_subcommand -a setup -d 'Download Beonux AI (1.12 GB) and turn it on'
 complete -c beonux-assist -n __fish_use_subcommand -s h -l help -d 'show this help message and exit'

@@ -312,21 +312,24 @@ def chosen(answer: str, parts: list[dict]) -> list[str]:
     return [parts[number - 1]["id"] for number in numbers if 0 < number <= len(parts)]
 
 
-def offered(text: str) -> list[dict]:
-    """The parts that another program found, as far as they have an id, a name and a sentence."""
+def offered(text: str) -> tuple[str, list[dict]]:
+    """The question, and the parts that another program found, as far as they have an id, a name and a sentence."""
     given = json.loads(text)
-    if not isinstance(given, list):
-        raise ValueError("a list is needed")
+    question, parts = (given.get("question"), given.get("parts")) if isinstance(given, dict) else (None, None)
+    if not isinstance(question, str) or not isinstance(parts, list):
+        raise ValueError("a question and a list are needed")
     fields = ("id", "name", "what")
-    return [part for part in given if isinstance(part, dict) and all(isinstance(part.get(field), str) for field in fields)][:MOST]
+    return question, [part for part in parts if isinstance(part, dict) and all(isinstance(part.get(field), str) for field in fields)][:MOST]
 
 
-def cmd_parts(question: str) -> int:
-    """Put the parts that answer a question first. The model gets numbers and gives numbers, so it can name nothing new."""
+def cmd_parts() -> int:
+    """Read the question too, as others on this computer can see the words that a program is started with.
+
+    Put the parts that answer a question first. The model gets numbers and gives numbers, so it can name nothing new."""
     try:
-        parts = offered(sys.stdin.read())
+        question, parts = offered(sys.stdin.read())
     except (ValueError, RecursionError):
-        raise SystemExit("beonux-assist parts reads a JSON list of parts, each with id, name and what.") from None
+        raise SystemExit('beonux-assist parts reads {"question": "…", "parts": […]} as JSON, each part with id, name and what.') from None
     lines = [f"{number}. {' '.join(part['name'].split())[:60]}: {' '.join(part['what'].split())[:140]}"
              for number, part in enumerate(parts, 1)]
     told = ask_model("\n".join([f"Question: {question[:300]}", *lines]), PICK, PICKING) if parts else None
@@ -554,8 +557,7 @@ def command_line() -> argparse.ArgumentParser:
     p_sug.add_argument("partial", nargs="*", default=[], help="What is typed so far")
     p_sug.add_argument("--json", action="store_true", help="Answer for another program")
 
-    p_par = sub.add_parser("parts", help="Put the parts of Beonux that answer a question first")
-    p_par.add_argument("question", nargs="+", help="The question. The parts to choose from are read as JSON from standard input")
+    sub.add_parser("parts", help="Put the parts of Beonux that answer a question first, both read as JSON from standard input")
 
     p_pol = sub.add_parser("policy", help="See or change what Beonux AI may do")
     p_pol.add_argument("--allow-read", choices=["true", "false"], help="Whether it may look for files of yours")
@@ -579,7 +581,7 @@ def main() -> int:
     return {
         "ask": lambda: cmd_ask(" ".join(args.question), args.json),
         "suggest": lambda: cmd_suggest(" ".join(args.partial), args.json),
-        "parts": lambda: cmd_parts(" ".join(args.question)),
+        "parts": cmd_parts,
         "policy": lambda: cmd_policy(args),
     }[args.cmd]()
 

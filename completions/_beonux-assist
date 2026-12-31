@@ -5,7 +5,7 @@
 local -a commands=(
     'ask:Ask Beonux a question'
     'suggest:Suggest terminal commands for Shift+Tab'
-    'parts:Put the parts of Beonux that answer a question first'
+    'parts:Put the parts of Beonux that answer a question first, both read as JSON from standard input'
     'policy:See or change what Beonux AI may do'
     'setup:Download Beonux AI (1.12 GB) and turn it on'
 )

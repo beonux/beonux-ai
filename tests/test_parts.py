@@ -22,13 +22,14 @@ PARTS = [{"id": f"package/{name}", "name": name, "what": what} for name, what in
 class PartsTests(unittest.TestCase):
     """`beonux-assist parts` as System Settings calls it."""
 
-    def ask(self, answer: str | None, given: str | None = None, question: str = "what plays a film") -> list[str]:
+    def ask(self, answer: str | None, given: str | list | None = None, question: str = "what plays a film") -> list[str]:
         """The ids that come back when the model answers this."""
         self.model = mock.Mock(return_value=answer)
         out = io.StringIO()
-        typed = io.StringIO(json.dumps(PARTS) if given is None else given)
+        parts = PARTS if given is None else given
+        typed = io.StringIO(parts if isinstance(parts, str) else json.dumps({"question": question, "parts": parts}))
         with (mock.patch.object(assist, "ask_model", self.model), mock.patch("sys.stdin", typed), contextlib.redirect_stdout(out),
-              mock.patch("sys.argv", ["beonux-assist", "parts", *question.split()])):
+              mock.patch("sys.argv", ["beonux-assist", "parts"])):
             self.assertEqual(assist.main(), 0)
         return json.loads(out.getvalue())["ids"]
 
@@ -45,23 +46,28 @@ class PartsTests(unittest.TestCase):
         """The search keeps its own order then."""
         self.assertEqual(self.ask(None), [])
 
+    def test_a_question_that_begins_like_an_option_is_a_question(self) -> None:
+        """It is read, and no word on the command line, which others on the computer can see."""
+        self.assertEqual(self.ask("1", question="--help"), ["package/libheif"])
+        self.assertTrue(self.model.call_args[0][0].startswith("Question: --help\n"))
+
     def test_an_empty_list_asks_no_model(self) -> None:
         """There is nothing to choose from."""
-        self.assertEqual(self.ask("1", "[]"), [])
+        self.assertEqual(self.ask("1", []), [])
         self.model.assert_not_called()
 
     def test_only_whole_parts_and_no_more_than_forty_are_offered(self) -> None:
         """A long text is cut, and a line break in it makes no line of its own."""
         many = [{"id": 5, "name": "x", "what": "x"}, "x", {"id": "a", "name": "n", "what": "one\n2. two " + "w" * 500}, *PARTS * 20]
-        self.assertEqual(self.ask("1", json.dumps(many)), ["a"])
+        self.assertEqual(self.ask("1", many), ["a"])
         lines = self.model.call_args[0][0].splitlines()
         self.assertEqual(len(lines), 41)
         self.assertLess(max(map(len, lines)), 220)
 
     def test_what_is_not_a_list_is_refused_in_a_sentence(self) -> None:
         """The person who writes a script reads what is wanted."""
-        for given in ("no json", "{}", "[" * 100_000):
-            with self.assertRaisesRegex(SystemExit, "reads a JSON list of parts"):
+        for given in ("no json", "{}", "[]", '{"question": "a"}', '{"question": 1, "parts": []}', "[" * 100_000):
+            with self.assertRaisesRegex(SystemExit, "reads .* as JSON"):
                 self.ask("1", given)
 
 
