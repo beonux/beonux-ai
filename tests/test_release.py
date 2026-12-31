@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """The files of a release, and the trial of the package with stand-ins for the programs of Arch Linux."""
 
+import re
 import subprocess
 import tempfile
 import unittest
@@ -42,6 +43,13 @@ class TestRelease(unittest.TestCase):
         self.assertIn("  PKGBUILD\n", said)
         self.assertNotIn("## [", said)
         self.assertEqual(self.make("nothing").returncode, 2)
+
+    def test_the_recipe_calls_only_parts_that_make_has(self) -> None:
+        """A part that was missing stopped the package on Arch Linux only."""
+        called = re.findall(r'make -C "[^"]+" (\S+)', (ROOT / "pkg/arch/PKGBUILD").read_text(encoding="utf-8"))
+        self.assertEqual(len(called), 2)
+        parts = re.findall(r"^([a-z-]+):", (ROOT / "Makefile").read_text(encoding="utf-8"), re.MULTILINE)
+        self.assertLessEqual(set(called), set(parts))
 
     def test_a_package_that_stays_is_found(self) -> None:
         """The program answers after it was taken away, or it does not."""

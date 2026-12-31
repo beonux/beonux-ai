@@ -1,4 +1,4 @@
-.PHONY: check test install verify-install coverage bench sbom complexity pages licences
+.PHONY: check test test-package install verify-install coverage bench sbom complexity pages licences
 
 export PYTHONDONTWRITEBYTECODE := 1
 export PYTHONPYCACHEPREFIX := /tmp/beonux-ai-pycache
@@ -25,6 +25,12 @@ check:
 
 test: check
 	@python3 -m unittest discover -s tests -v
+	@$(MAKE) verify-install
+
+# For whoever makes a package: the tests of both programs, which need only Python, and the installation.
+test-package:
+	@python3 -m unittest discover -s tests -p 'test_a*.py'
+	@python3 -m unittest discover -s tests -p test_parts.py
 	@$(MAKE) verify-install
 
 install:
