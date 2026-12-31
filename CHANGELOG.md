@@ -12,6 +12,8 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- `beonux-agent` names every version of the protocol that it speaks. It named only the newest one, although older agents could use it.
+- A check on GitHub uses `beonux-agent` as an agent would, with passmcp. It fails when anything but the missing desktop is wrong.
 - `make uninstall` takes out each file that `make install` wrote, by its name. The model, your choices and files of
   others stay.
 - A release lists its files as CycloneDX too, beside SPDX.

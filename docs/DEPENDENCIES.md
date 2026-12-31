@@ -24,7 +24,7 @@
 | `ubuntu` | 26.04, by digest | The development container |
 | `archlinux` | by digest | A trial of the package, in CI only |
 
-`ruff`, in `.github/ruff.txt` with its checksum, checks our Python in CI.
+`ruff`, in `.github/ruff.txt` with its checksum, checks our Python in CI. `passmcp` 0.0.11, fetched from its release and compared with its checksum, checks `beonux-agent` as an agent would use it.
 
 ## For CI and releases
 

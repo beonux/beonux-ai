@@ -80,3 +80,21 @@ jobs:
           persist-credentials: false
       - run: cargo install --locked rust-code-analysis-cli --version =0.0.25
       - run: python3 -I scripts/complexity_check.py
+
+  passmcp:
+    name: The agent server, checked by passmcp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      FROM: https://github.com/sebastienrousseau/passmcp/releases/download/v0.0.11/passmcp_Linux_x86_64.tar.gz
+      SHA256: 9a05f9a36675db3ace976a60902bbc4b3e8a0ae4271ee1a0557fac2493e4f61f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch passmcp 0.0.11 and compare its checksum
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/passmcp.tar.gz" "$FROM"
+          echo "$SHA256  $RUNNER_TEMP/passmcp.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/passmcp.tar.gz" -C "$RUNNER_TEMP" passmcp
+      - run: python3 -I scripts/check_agent_server.py "$RUNNER_TEMP/passmcp"

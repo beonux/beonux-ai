@@ -26,7 +26,7 @@ class Protocol(unittest.TestCase):
 
     def test_discovery_names_the_version_the_tools_and_the_rules(self):
         found = self.agent.ask("server/discover")["result"]
-        self.assertEqual((found["supportedVersions"], found["capabilities"]), (["2026-07-28"], {"tools": {}}))
+        self.assertEqual((found["supportedVersions"], found["capabilities"]), (server.SPOKEN, {"tools": {}}))
         self.assertEqual((found["resultType"], found["cacheScope"]), ("complete", "public"))
         self.assertGreater(found["ttlMs"], 0)
         self.assertEqual(found["_meta"][f"{KEY}serverInfo"]["name"], "beonux-agent")
@@ -42,7 +42,16 @@ class Protocol(unittest.TestCase):
 
     def test_an_unknown_version_is_refused_with_those_that_work(self):
         error = self.agent.ask("tools/list", {**MODERN, f"{KEY}protocolVersion": "1900-01-01"})["error"]
-        self.assertEqual((error["code"], error["data"]), (-32022, {"supported": ["2026-07-28"], "requested": "1900-01-01"}))
+        self.assertEqual((error["code"], error["data"]), (-32022, {"supported": server.SPOKEN, "requested": "1900-01-01"}))
+
+    def test_every_version_that_the_server_names_works(self):
+        for version in self.agent.ask("server/discover")["result"]["supportedVersions"]:
+            if version in server.MODERN:
+                self.assertIn("tools", self.agent.ask("tools/list", {**MODERN, f"{KEY}protocolVersion": version})["result"])
+                continue
+            told = self.agent.ask("tools/list", {**MODERN, f"{KEY}protocolVersion": version})["error"]["message"]
+            self.assertEqual(told, f"Version {version} begins with initialize")
+            self.assertEqual(self.agent.ask("initialize", None, protocolVersion=version, capabilities={})["result"]["protocolVersion"], version)
 
     def test_an_older_agent_begins_with_a_handshake(self):
         for asked, given in (("2025-06-18", "2025-06-18"), ("1999-01-01", "2025-11-25")):

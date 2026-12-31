@@ -17,6 +17,8 @@ from beonux_agent.desktop import Call, Cancelled, Desktop
 
 MODERN = ["2026-07-28"]
 LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
+# What an agent is told: a server that speaks both kinds names both.
+SPOKEN = MODERN + LEGACY
 KEY = "io.modelcontextprotocol/"
 # The numbers that the protocol gives to faults.
 UNREADABLE, NO_REQUEST, NO_METHOD, WRONG_VALUES, OTHER_VERSION = -32700, -32600, -32601, -32602, -32022
@@ -146,7 +148,7 @@ class Server:
     def modern(self, number: int | str, method: str, values: dict, name: str) -> dict | None:
         """Answer in the version without a handshake, where each answer says who gives it."""
         if method == "server/discover":
-            found = {"supportedVersions": MODERN, "capabilities": {"tools": {}}, "instructions": tools.INSTRUCTIONS}
+            found = {"supportedVersions": SPOKEN, "capabilities": {"tools": {}}, "instructions": tools.INSTRUCTIONS}
         else:
             found = self.common(number, method, values, name, True)
         if found is not None:
@@ -207,7 +209,8 @@ def must_be_modern(meta: dict) -> None:
     if not isinstance(version, str) or not isinstance(abilities, dict):
         raise Fault(WRONG_VALUES, f"_meta needs {KEY}protocolVersion and {KEY}clientCapabilities")
     if version not in MODERN:
-        raise Fault(OTHER_VERSION, "Unsupported protocol version", {"supported": MODERN, "requested": version})
+        text = f"Version {version} begins with initialize" if version in LEGACY else "Unsupported protocol version"
+        raise Fault(OTHER_VERSION, text, {"supported": SPOKEN, "requested": version})
 
 
 def complete(found: dict) -> dict:
