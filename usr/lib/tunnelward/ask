@@ -24,12 +24,12 @@ PATIENCE, AGAIN = 115, 0.3
 # A name that is cut has 40 letters, and the words that say how much is missing at most 20.
 ROOM, NAME, MISSING = 1180, 40, 20
 # A part that is cut needs this much, or its name alone would fill the line.
-LEAST = NAME + 2 * MISSING + 22
+LEAST = NAME + 2 * MISSING + 24
 # So many spaces beside each other are written out. More of them are counted, as they could make a line of their own.
 SPACES = 8
 WRITTEN = {"\\": "\\\\", "\n": "\\n", "\r": "\\r"}
 # Signs without a picture that Python takes for printable ones: they hide, or change the letter before them.
-UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
+UNSEEN = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0\U000e0100-\U000e01ef]")
 
 
 class TooMuch(ValueError):
@@ -49,6 +49,14 @@ def spelled(text: str) -> list[str]:
         else:
             signs.append(f"\\u{{{ord(run):x}}}")
     return signs
+
+
+def named(name: str) -> str:
+    """The name of a part. One that could pass for a name and its value, or for none, is in quotes."""
+    if re.fullmatch("[A-Za-z0-9_-]+", name):
+        return f"{shortened(list(name), NAME)}: "
+    signs = ['\\"' if sign == '"' else sign for sign in spelled(name)]
+    return f'"{shortened(signs, NAME)}": '
 
 
 def upto(signs: list[str], room: int) -> int:
@@ -79,11 +87,11 @@ def about(arguments: object) -> str:
     """What the tool is given: a line for each part, so that none can push another out of sight."""
     if arguments is None:
         return ""
-    parts = arguments.items() if isinstance(arguments, dict) else [("", arguments)]
+    parts = arguments.items() if isinstance(arguments, dict) else [(None, arguments)]
     lines = []
     for name, value in parts:
         text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-        lines.append((f"{shortened(spelled(str(name)), NAME)}: " if name else "", spelled(text)))
+        lines.append(("" if name is None else named(name), spelled(text)))
     lengths = [len(name) + sum(map(len, value)) for name, value in lines]
     share = share_of(lengths, ROOM - len(lines))
     if share < min(LEAST, max(lengths, default=0)):
