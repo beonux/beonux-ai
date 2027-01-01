@@ -113,6 +113,7 @@ FRENCH_SETUP = {
     "The connection was lost. Trying again.": "La connexion a été coupée. Nouvel essai.",
     "The download was damaged or changed, so nothing was kept. Try again.": "Le téléchargement était abîmé ou modifié, rien n’a donc été gardé. Réessayez.",
     "Details:": "Détails :",
+    "Beonux AI is ready. The launcher is open: type your question.": "Beonux AI est prêt. Le lanceur est ouvert : tapez votre question.",
     "Beonux AI is ready. Ask it in the launcher: type ? and your question.": "Beonux AI est prêt. Dans le lanceur, tapez ? puis votre question.",
 }  # fmt: skip
 RULES = (
@@ -495,10 +496,29 @@ def download(url: str, part: Path) -> str:
 
 def turn_on() -> None:
     """Start the service now and at each sign-in."""
-    subprocess.run(["systemctl", "--user", "enable", "--now", "beonux-ai.service"], check=False)
+    subprocess.run(["systemctl", "--user", "--quiet", "enable", "--now", "beonux-ai.service"], check=False)
 
 
-def cmd_setup(args: argparse.Namespace) -> int:
+def launcher_opens() -> bool:
+    """Open the launcher with the ? in place. Without the desktop, as over SSH, it says no."""
+    command = ["dms", "ipc", "call", "launcher", "openQuery", "? "]
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=10, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return "SUCCESS" in done.stdout
+
+
+def welcome() -> None:
+    """Bring the person to the place where they ask."""
+    if launcher_opens():
+        say("Beonux AI is ready. The launcher is open: type your question.")
+    else:
+        say("Beonux AI is ready. Ask it in the launcher: type ? and your question.")
+
+
+def cmd_setup(args: argparse.Namespace) -> bool:
+    """Download the model and turn it on. Says whether Beonux AI is ready."""
     data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
     target = data_home / "beonux/models/default.gguf"
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -507,11 +527,12 @@ def cmd_setup(args: argparse.Namespace) -> int:
     if target.exists() and not args.force and digest_of(target) == expected:
         say("Beonux AI is already downloaded. Turning it on.")
         turn_on()
-        return 0
+        welcome()
+        return True
 
     if not (args.yes or agrees()):
         say("Nothing was downloaded. You can set up Beonux AI at any time.")
-        return 0
+        return False
 
     say("Downloading Beonux AI (1.12 GB). This can take a few minutes.")
     part = target.with_suffix(".gguf.part")
@@ -524,14 +545,15 @@ def cmd_setup(args: argparse.Namespace) -> int:
     part.replace(target)
     say("The download is complete and correct. Turning on Beonux AI.")
     turn_on()
-    say("Beonux AI is ready. Ask it in the launcher: type ? and your question.")
-    return 0
+    welcome()
+    return True
 
 
 def in_a_window(args: argparse.Namespace) -> int:
-    """The set-up in a window of its own, which stays until its last words are read."""
+    """The set-up in a window of its own. It closes when Beonux AI is ready, and else stays until its last words are read."""
     try:
-        cmd_setup(args)
+        if cmd_setup(args):
+            return 0
     except SystemExit as error:
         print(error)
     print()
@@ -565,7 +587,7 @@ def command_line() -> argparse.ArgumentParser:
     p_set.add_argument("--sha256", help="The checksum of that model")
     p_set.add_argument("--yes", action="store_true", help="Download without asking")
     p_set.add_argument("--force", action="store_true", help="Download again, also when the model is there")
-    p_set.add_argument("--window", action="store_true", help="Keep the window open at the end")
+    p_set.add_argument("--window", action="store_true", help="Keep the window open until you have read why it failed")
     return parser
 
 
@@ -573,7 +595,10 @@ def main() -> int:
     """Do what the command line asks."""
     args = command_line().parse_args()
     if args.cmd == "setup":
-        return in_a_window(args) if args.window else cmd_setup(args)
+        if args.window:
+            return in_a_window(args)
+        cmd_setup(args)
+        return 0
     return {
         "ask": lambda: cmd_ask(" ".join(args.question), args.json),
         "suggest": lambda: cmd_suggest(" ".join(args.partial), args.json),

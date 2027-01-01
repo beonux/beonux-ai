@@ -73,6 +73,7 @@ class TestAssist(unittest.TestCase):
         manager = self.home / "systemctl"
         manager.write_text('#!/bin/sh\necho "$@" >> "$HOME/activation"\n', encoding="utf-8")
         manager.chmod(0o755)
+        self.desktop_says("No running DankMaterialShell instances found")
         env = {
             "HOME": str(self.home),
             "XDG_CONFIG_HOME": str(self.home / "config"),
@@ -83,6 +84,12 @@ class TestAssist(unittest.TestCase):
         patched = mock.patch.dict(os.environ, env)
         patched.start()
         self.addCleanup(patched.stop)
+
+    def desktop_says(self, answer: str) -> None:
+        """Stand in for the desktop, which writes down what it was asked."""
+        desktop = self.home / "dms"
+        desktop.write_text(f'#!/bin/sh\necho "$@" >> "$HOME/opened"\necho "{answer}"\n', encoding="utf-8")
+        desktop.chmod(0o755)
 
     def write_policy(self, policy: dict) -> None:
         """Save a permissions file."""
@@ -395,11 +402,28 @@ class TestAssist(unittest.TestCase):
         self.assertEqual(self.model.read_bytes(), b"GGUF-test")
         self.assertEqual(
             (self.home / "activation").read_text(encoding="utf-8"),
-            "--user enable --now beonux-ai.service\n",
+            "--user --quiet enable --now beonux-ai.service\n",
         )
 
         sample.unlink()
         self.assertIn("already downloaded", self.run_assist(*setup, digest))
+
+    def test_the_launcher_opens_when_the_download_is_finished(self) -> None:
+        """A person on a MacBook read that it was ready, and did not know what to do next."""
+        sample = self.home / "sample.gguf"
+        sample.write_bytes(b"GGUF-test")
+        setup = ("setup", "--yes", "--url", sample.as_uri(), "--sha256", hashlib.sha256(b"GGUF-test").hexdigest())
+        self.desktop_says("LAUNCHER_OPEN_QUERY_SUCCESS")
+        # The second time the model is there already. Nobody has to press Enter to close the window.
+        for _ in range(2):
+            with mock.patch.object(sys, "stdin", None):
+                shown = self.run_assist(*setup, "--window")
+            self.assertTrue(shown.endswith("The launcher is open: type your question.\n"), shown)
+        self.assertEqual((self.home / "opened").read_text(encoding="utf-8"), "ipc call launcher openQuery ? \n" * 2)
+        self.desktop_says("No running DankMaterialShell instances found")
+        self.assertIn("type ? and your question", self.run_assist(*setup))
+        with mock.patch.object(assist.subprocess, "run", side_effect=FileNotFoundError):
+            self.assertFalse(assist.launcher_opens(), "a computer without the desktop")
 
     def test_downloads_only_after_a_yes(self) -> None:
         """Opening the app is no yes, and neither is silence."""

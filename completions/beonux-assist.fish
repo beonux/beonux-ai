@@ -22,4 +22,4 @@ complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l url -x -d 'L
 complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l sha256 -x -d 'The checksum of that model'
 complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l yes -d 'Download without asking'
 complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l force -d 'Download again, also when the model is there'
-complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l window -d 'Keep the window open at the end'
+complete -c beonux-assist -n '__fish_seen_subcommand_from setup' -l window -d 'Keep the window open until you have read why it failed'

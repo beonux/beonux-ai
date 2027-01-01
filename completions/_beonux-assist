@@ -19,5 +19,5 @@ ask) _arguments '-h[show this help message and exit]' '--help[show this help mes
 suggest) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--json[Answer for another program]' '*:: :' ;;
 parts) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '*:: :' ;;
 policy) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--allow-read[Whether it may look for files of yours]:value:(true false)' '--exclude[A path or a pattern that it never looks into]:value:()' '*:: :' ;;
-setup) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--url[Load the model from this address instead]:value:()' '--sha256[The checksum of that model]:value:()' '--yes[Download without asking]' '--force[Download again, also when the model is there]' '--window[Keep the window open at the end]' '*:: :' ;;
+setup) _arguments '-h[show this help message and exit]' '--help[show this help message and exit]' '--url[Load the model from this address instead]:value:()' '--sha256[The checksum of that model]:value:()' '--yes[Download without asking]' '--force[Download again, also when the model is there]' '--window[Keep the window open until you have read why it failed]' '*:: :' ;;
 esac

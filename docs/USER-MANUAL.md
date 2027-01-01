@@ -6,7 +6,7 @@ Beonux AI answers questions on your computer. It is off until you set it up.
 
 ## Set it up
 
-Open the launcher, type `Set Up Beonux AI` and press Enter. It asks before it downloads 1.12 GB, once. In a terminal it is:
+Open the launcher, type `Set Up Beonux AI` and press Enter. It asks before it downloads 1.12 GB, once. When it is ready, the launcher opens and you type your question. In a terminal it is:
 
 ```sh
 beonux-assist setup

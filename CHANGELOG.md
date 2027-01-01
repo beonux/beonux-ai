@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- When the download is finished, the launcher opens by itself, ready for your question. Before, you had to know where to ask.
 - The assistant says how to stop an agent: Super + Alt + Escape, or the Stop button.
 - The answers no longer promise that a person can take an update back. If a new version does not start, the computer starts the one before.
 - The README says how to install the assistant on another Linux and how to take it out again. CI checks the licence of every file.
