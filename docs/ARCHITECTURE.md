@@ -16,7 +16,7 @@
 | Model (1.12 GB) | `~/.local/share/beonux/models/default.gguf` | until you delete it |
 | Permissions | `~/.config/beonux/ai-policy.json` | until you delete it |
 
-Beonux AI saves no question and no answer. The launcher, in which questions are typed, remembers the last 50 searches until that is switched off.
+Beonux AI saves no question and no answer. The launcher, in which questions are typed, remembers the last 50 searches, and leaves the questions out.
 
 ## The door for agents
 

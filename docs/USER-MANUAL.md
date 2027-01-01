@@ -78,6 +78,6 @@ If you installed Beonux AI from its source, run `sudo make uninstall` in that fo
 | You are used to | Here |
 | :--- | :--- |
 | An account and a website | No account. Type `?` in the launcher |
-| Your questions are kept on a server | They stay on your computer. The launcher remembers your last 50 searches, questions among them, until you switch that off in System Settings, on the Launcher page |
+| Your questions are kept on a server | They stay on your computer. The launcher remembers your last 50 searches, but no questions to Beonux AI |
 | Long texts and programming | Too much for this small model. An online service or a larger model does it better |
 | Ollama or LM Studio with models of your own | They work beside it. Beonux AI uses only its own model |
