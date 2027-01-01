@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- The answers no longer promise that a person can take an update back. If a new version does not start, the computer starts the one before.
 - The README says how to install the assistant on another Linux and how to take it out again. CI checks the licence of every file.
 - The answer on what Beonux sends names the same servers as the privacy text, and says that the weather is off until you turn it on.
 - The desktop asks before an agent uses one of the tools that you gave it. `/usr/lib/tunnelward/ask` passes the question of the guard on, and shows each part of what the tool is given, so that a long one cannot hide another.
@@ -34,7 +35,7 @@ All notable changes to this project will be documented in this file.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The launcher shows an answer in full as soon as it is there, and never under another question. Before, it left out every answer that did not hold the words of the question.
 - A question of one word that exists in both languages is answered in that of the computer.
-- The assistant knows more of what people ask: who can read what they type, advertising, brightness, sound, downloads, the calendar, going back to the version before, agents, notes, music, films, pictures, a USB stick, the weather. For an alarm or a timer it names Clock.
+- The assistant knows more of what people ask: who can read what they type, advertising, brightness, sound, downloads, the calendar, agents, notes, music, films, pictures, a USB stick, the weather. For an alarm or a timer it names Clock.
 - Find a fact also when a person uses another word for the same thing, such as program for app or quit for close.
 - Do not show an answer that names a menu or a button which Beonux does not have.
 - Go on with a download after the connection was lost, up to four more times, and say so when the address could not be found.

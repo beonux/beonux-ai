@@ -132,8 +132,8 @@
     "nouvelle version"
    ]
   },
-  "en": "Open Software Update from the launcher. No update installs itself: you start it, and the new version runs after a restart. If it does not start properly, the computer goes back to the version before. After the restart, open System Settings, General, and at Your version choose Keep it, or the next start goes back.",
-  "fr": "Ouvrez Mise à jour logicielle depuis le lanceur. Aucune mise à jour ne s’installe toute seule : vous la lancez, et la nouvelle version démarre au redémarrage suivant. Si elle ne démarre pas correctement, l’ordinateur revient à la version précédente. Après le redémarrage, ouvrez Paramètres système, Général, et à Votre version choisissez La garder, sinon le démarrage suivant revient à l’ancienne."
+  "en": "Open Software Update from the launcher. No update installs itself: you start it, and the new version runs after a restart. If it does not start, the computer starts the one before. After the restart, open System Settings, General, and at Your version choose Keep it, or the next start goes back.",
+  "fr": "Ouvrez Mise à jour logicielle depuis le lanceur. Aucune mise à jour ne s’installe toute seule : vous la lancez, et la nouvelle version démarre au redémarrage suivant. Si elle ne démarre pas, l’ordinateur démarre la précédente. Après le redémarrage, ouvrez Paramètres système, Général, et à Votre version choisissez La garder, sinon le démarrage suivant revient à l’ancienne."
  },
  {
   "when": {
@@ -1107,26 +1107,6 @@
   },
   "en": "Open Clock. It has alarms, timers, a stopwatch and the time in other cities.",
   "fr": "Ouvrez Horloge. L’app a des alarmes, des minuteurs, un chronomètre et l’heure d’autres villes."
- },
- {
-  "when": {
-   "en": [
-    "go back to previous version",
-    "previous version",
-    "go back to older version",
-    "undo update",
-    "version before",
-    "rollback"
-   ],
-   "fr": [
-    "revenir version precedente",
-    "version precedente",
-    "ancienne version",
-    "annuler mise jour"
-   ]
-  },
-  "en": "Open System Settings, General. At Your version, choose Go back, and restart the computer. Your files stay as they are. If Beonux does not start, choose another version in the menu that comes at the start.",
-  "fr": "Ouvrez Paramètres système, Général. À Votre version, choisissez Revenir en arrière, puis redémarrez l’ordinateur. Vos fichiers restent tels quels. Si Beonux ne démarre pas, choisissez une autre version dans le menu du démarrage."
  },
  {
   "when": {
