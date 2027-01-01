@@ -1134,18 +1134,25 @@
    "en": [
     "stop agent",
     "stop ai agent",
+    "stop claude",
     "stop claude code",
+    "stop codex",
     "end agent"
    ],
    "fr": [
     "arreter agent",
     "arreter agent ia",
     "stopper agent",
-    "arreter claude code"
+    "arreter claude",
+    "arreter claude code",
+    "stopper claude",
+    "stopper claude code",
+    "arreter codex",
+    "stopper codex"
    ]
   },
-  "en": "Press Super, Alt and Escape together. The agent stops, and so it does with the Stop button that stays on the screen while it works.",
-  "fr": "Appuyez en même temps sur Super, Alt et Échap. L’agent s’arrête. Le bouton Arrêter, qui reste à l’écran pendant qu’il travaille, fait la même chose."
+  "en": "Press Super, Alt and Escape together, or Stop on the screen. The agent can no longer see or use the screen. To end the program itself, press Control and C in its terminal, or close that window.",
+  "fr": "Appuyez en même temps sur Super, Alt et Échap, ou sur Arrêter à l’écran. L’agent ne peut plus voir ni utiliser l’écran. Pour arrêter le programme lui-même, appuyez sur Ctrl et C dans son terminal, ou fermez cette fenêtre."
  },
  {
   "when": {
