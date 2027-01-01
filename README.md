@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="The Beonux shell on niri. Open the launcher and control centre, then switch from Dusk to Porcelain." width="100%" />
+  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="The Beonux desktop, where the assistant answers in the launcher: the launcher and the control centre open, then the look changes from dark to light." width="100%" />
 </p>
 
 ---
@@ -60,12 +60,16 @@
 
 ## Install
 
-The Beonux image will carry this repository as the package `beonux-ai`. To read or test the files, clone it:
+Beonux has this repository inside, as the package `beonux-ai`. On another Linux, clone it, run its tests and install it:
 
 ```sh
 git clone https://github.com/beonux/beonux-ai.git
 cd beonux-ai
+make test
+sudo make install
 ```
+
+`sudo make uninstall` takes out every file that `make install` wrote, and nothing else. To read or try it without installing, the first two lines are enough.
 
 ---
 

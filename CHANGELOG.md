@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changes
 
+- The README says how to install the assistant on another Linux and how to take it out again. CI checks the licence of every file.
 - The answer on what Beonux sends names the same servers as the privacy text, and says that the weather is off until you turn it on.
 - The desktop asks before an agent uses one of the tools that you gave it. `/usr/lib/tunnelward/ask` passes the question of the guard on, and shows each part of what the tool is given, so that a long one cannot hide another.
 - `beonux-agent` names every version of the protocol that it speaks. It named only the newest one, although older agents could use it.
