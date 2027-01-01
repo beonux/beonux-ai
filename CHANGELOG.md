@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
 
 * **Answers without the internet**: Beonux AI answers on your computer, and nothing you ask leaves it.
 * **Off until you say yes**: nothing is downloaded or read before you allow it, and it never changes a setting.
-* **Agents ask first**: an agent such as Claude Code sees your screen only after you have said yes, and a Stop button stays in sight.
+* **Agents ask first**: an agent sees your screen only after you have said yes, and a Stop button stays in sight.
 
 ### Changes
 
@@ -31,7 +31,7 @@ All notable changes to this project will be documented in this file.
 - An agent asks for each terminal with `use_terminal`. Before the yes it sees nothing of it: neither a picture nor its title.
 - Beonux AI opens apps. Write `? open Files` in the launcher, or `? ouvre Fichiers`, and press Enter. It offers only apps that are installed, and nothing opens by itself.
 - A question that an agent takes back at once leaves the screen. It stayed there when the desktop had not yet said that it shows it.
-- Add `beonux-agent`. An agent that you start, such as Claude Code or Codex, can see the screen or one window after Beonux has asked you. It can click, scroll, type and press keys when you allow that too.
+- Add `beonux-agent`. An agent that you start can see the screen or one window after Beonux has asked you. We have tried this with a test program of our own, and not yet with Claude Code or Codex. It can click, scroll, type and press keys when you allow that too.
 - A check on GitHub holds the French texts to the words and the style of [beonux-i18n](https://github.com/beonux/beonux-i18n).
 - The launcher shows an answer in full as soon as it is there, and never under another question. Before, it left out every answer that did not hold the words of the question.
 - A question of one word that exists in both languages is answered in that of the computer.
