@@ -553,7 +553,7 @@
    ]
   },
   "en": "Open System Settings, Bluetooth. Put the device into its pairing mode and choose it there.",
-  "fr": "Ouvrez Paramètres système, Bluetooth. Mettez l’appareil en mode association et choisissez-le."
+  "fr": "Ouvrez Paramètres système, Bluetooth. Mettez l’appareil en mode jumelage et choisissez-le."
  },
  {
   "when": {
@@ -1002,7 +1002,7 @@
    ]
   },
   "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, GitHub for a new version of Beonux, Flathub once a day for new versions of the apps you installed, and usebazaar.org when Bazaar is open. Your router looks up the names of websites, or Cloudflare if you turn on Private lookups. If you turn on the weather, it comes from open-meteo.com, and OpenStreetMap or Photon may look up a place. Each of them sees your internet address. My model came once from Hugging Face; what you ask me stays on this computer. Apps and websites have rules of their own. All of it is in System Settings, About, Privacy Policy.",
-  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, GitHub pour une nouvelle version de Beonux, Flathub une fois par jour pour les nouvelles versions des apps que vous avez installées, et usebazaar.org quand Bazaar est ouvert. Votre box cherche les adresses des sites web, ou Cloudflare si vous activez le DNS privé. Si vous activez la météo, elle vient d’open-meteo.com, et OpenStreetMap ou Photon peuvent chercher un lieu. Chacun voit votre adresse Internet. Mon modèle est venu une fois de Hugging Face ; ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles. Tout est dans Paramètres système, À propos."
+  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, GitHub pour une nouvelle version de Beonux, Flathub une fois par jour pour les nouvelles versions des apps que vous avez installées, et usebazaar.org quand Bazaar est ouvert. Votre box cherche les adresses des sites web, ou Cloudflare si vous activez le DNS privé. Si vous activez la météo, elle vient d’open-meteo.com, et OpenStreetMap ou Photon peuvent chercher un lieu. Chacun voit votre adresse Internet. Mon modèle est venu une fois de Hugging Face ; ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles. Tout est dans Paramètres système, À propos, Politique de confidentialité."
  },
  {
   "when": {
@@ -1128,6 +1128,24 @@
   },
   "en": "Open System Settings, Privacy & security, and switch on “Agents may ask to see and use the screen”. Beonux asks you each time, and Super, Alt and Escape stop the agent. What it sees goes to the service that the agent works with.",
   "fr": "Ouvrez Paramètres système, Confidentialité et sécurité, et activez « Les agents peuvent demander à voir et à utiliser l’écran ». Beonux vous demande à chaque fois, et Super, Alt et Échap arrêtent l’agent. Ce qu’il voit part vers le service avec lequel il travaille."
+ },
+ {
+  "when": {
+   "en": [
+    "stop agent",
+    "stop ai agent",
+    "stop claude code",
+    "end agent"
+   ],
+   "fr": [
+    "arreter agent",
+    "arreter agent ia",
+    "stopper agent",
+    "arreter claude code"
+   ]
+  },
+  "en": "Press Super, Alt and Escape together. The agent stops, and so it does with the Stop button that stays on the screen while it works.",
+  "fr": "Appuyez en même temps sur Super, Alt et Échap. L’agent s’arrête. Le bouton Arrêter, qui reste à l’écran pendant qu’il travaille, fait la même chose."
  },
  {
   "when": {

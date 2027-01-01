@@ -69,13 +69,13 @@ make test
 sudo make install
 ```
 
-`sudo make uninstall` takes out every file that `make install` wrote, and nothing else. To read or try it without installing, the first two lines are enough.
+`sudo make uninstall` takes out every file that `make install` wrote, and nothing else. To read or try it without installing, the first two lines are enough. On another Linux the assistant leaves out each answer that names a key, such as how to lock the screen, because the keys are those of the Beonux desktop.
 
 ---
 
 ## Requirements
 
-The command needs Python 3.9 or later and nothing else. Answers from the model also need Linux with systemd, `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp), and 1.12 GB of disk space.
+The command needs Python 3.9 or later and nothing else. `make test` needs Python 3.11 or later. Answers from the model also need Linux with systemd, `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp), and 1.12 GB of disk space.
 
 ---
 
@@ -188,8 +188,6 @@ The assistant shows commands and answers. It never runs a command by itself.
 ### One model, checked
 
 The setup downloads [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) (Apache-2.0) and compares it with the SHA-256 written in the code.
-
----
 
 ### Agents ask before they look or click
 

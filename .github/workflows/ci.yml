@@ -31,6 +31,11 @@ jobs:
         run: python3 scripts/check-readme.py
       - name: Run the checks, the tests and a staged install
         run: make test
+      - name: Ask with Python 3.9, the oldest one that the README names
+        if: runner.os == 'macOS'
+        run: |
+          /usr/bin/python3 -c 'import sys; assert sys.version_info[:2] == (3, 9), sys.version'
+          /usr/bin/python3 usr/bin/beonux-assist ask "How do I install an app?" | grep -F Bazaar
 
   measure:
     name: Coverage, SBOM and benchmark
