@@ -191,7 +191,7 @@ The setup downloads [Qwen2.5 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-
 
 An agent that you start can ask for a picture of the screen or of one window, and for the list of windows. This is off until you turn on "Agents may ask to see and use the screen" in System Settings, on the page Privacy & security. Then Beonux asks you first. A Stop button stays on the screen while the agent may look. After a no or a Stop, Beonux does not ask you again for that agent until you start it anew.
 
-Clicking and typing need a yes of their own. Beonux asks for it when the agent first wants to click or type, and you can answer that it may only look. An agent acts only on what it has seen: when a window moved, or when you touched the computer in between, it has to look again first. Terminals, System Settings, passwords and the desktop itself stay yours.
+Clicking and typing need a yes of their own. Beonux asks for it when the agent first wants to click or type, and you can answer that it may only look. An agent acts only on what it has seen: when a window moved, or when you touched the computer in between, it has to look again first. System Settings, passwords and the desktop itself stay yours. Each terminal needs a yes of its own.
 
 A picture goes to the agent, and from there to the model that the agent uses. With an online model, the picture leaves your computer. The assistant of Beonux itself does not use this door.
 

@@ -109,8 +109,8 @@
     "installer steam"
    ]
   },
-  "en": "Open Bazaar from the dock or the launcher. Search for the app there to install or remove it.",
-  "fr": "Ouvrez Bazaar depuis le Dock ou le lanceur. Cherchez-y l’app pour l’installer ou la supprimer."
+  "en": "Open Bazaar from the dock or the launcher. Search for the app there to install or remove it. System Settings, Apps, also has ten programs that one press installs.",
+  "fr": "Ouvrez Bazaar depuis le Dock ou le lanceur. Cherchez-y l’app pour l’installer ou la supprimer. Paramètres système, Apps, propose aussi dix programmes qui s’installent d’un seul clic."
  },
  {
   "when": {
@@ -132,8 +132,8 @@
     "nouvelle version"
    ]
   },
-  "en": "Open Software Update from the launcher. No update installs itself: you start it, and the new version runs after a restart. If it does not start properly, the computer goes back to the version before.",
-  "fr": "Ouvrez Mise à jour logicielle depuis le lanceur. Aucune mise à jour ne s’installe toute seule : vous la lancez, et la nouvelle version démarre au redémarrage suivant. Si elle ne démarre pas correctement, l’ordinateur revient à la version précédente."
+  "en": "Open Software Update from the launcher. No update installs itself: you start it, and the new version runs after a restart. If it does not start properly, the computer goes back to the version before. After the restart, open System Settings, General, and at Your version choose Keep it, or the next start goes back.",
+  "fr": "Ouvrez Mise à jour logicielle depuis le lanceur. Aucune mise à jour ne s’installe toute seule : vous la lancez, et la nouvelle version démarre au redémarrage suivant. Si elle ne démarre pas correctement, l’ordinateur revient à la version précédente. Après le redémarrage, ouvrez Paramètres système, Général, et à Votre version choisissez La garder, sinon le démarrage suivant revient à l’ancienne."
  },
  {
   "when": {
@@ -229,11 +229,11 @@
    ]
   },
   "keys": [
-   "Make the window as wide as the screen",
-   "Fill the screen with the window"
+   "Fill the screen with the window",
+   "Change the width of the window"
   ],
-  "en": "Press {0} to make the window as wide as the screen, or {1} to fill the whole screen with it.",
-  "fr": "Appuyez sur {0} pour donner à la fenêtre la largeur de l’écran, ou sur {1} pour qu’elle remplisse tout l’écran."
+  "en": "Press {0} to fill the whole screen with the window, and again to go back. {1} changes its width, up to the whole screen.",
+  "fr": "Appuyez sur {0} pour que la fenêtre remplisse tout l’écran, et de nouveau pour revenir. {1} change sa largeur, jusqu’à tout l’écran."
  },
  {
   "when": {
@@ -665,8 +665,11 @@
     "son marche"
    ]
   },
-  "en": "Open the panel left of the clock in the top bar and move the slider for the volume. System Settings, Sound, chooses the speakers and the microphone: look there if you hear nothing.",
-  "fr": "Ouvrez le panneau à gauche de l’horloge dans la barre du haut et déplacez le curseur du volume. Paramètres système, Son, choisit les haut-parleurs et le microphone : regardez-y si vous n’entendez rien."
+  "en": "Press {0} to open the control centre, or click its button at the right of the top bar, and move the slider for the volume. System Settings, Sound, chooses the speakers and the microphone: look there if you hear nothing.",
+  "fr": "Appuyez sur {0} pour ouvrir le centre de contrôle, ou cliquez sur son bouton à droite dans la barre du haut, et déplacez le curseur du volume. Paramètres système, Son, choisit les haut-parleurs et le microphone : regardez-y si vous n’entendez rien.",
+  "keys": [
+   "Control centre"
+  ]
  },
  {
   "when": {
@@ -851,8 +854,8 @@
     "clavier virtuel"
    ]
   },
-  "en": "Touch the screen once: a keyboard button appears at the lower right. It opens a keyboard in your own layout.",
-  "fr": "Touchez l’écran une fois : un bouton clavier apparaît en bas à droite. Il ouvre un clavier dans votre disposition."
+  "en": "Touch a field for text, and the keyboard opens by itself, in your own layout. A keyboard button at the lower right opens it too, once you have touched the screen.",
+  "fr": "Touchez un champ de texte : le clavier s’ouvre tout seul, dans votre disposition. Un bouton clavier en bas à droite l’ouvre aussi, dès que vous avez touché l’écran."
  },
  {
   "when": {
@@ -946,8 +949,8 @@
     "ports"
    ]
   },
-  "en": "No program of Beonux listens on the network. The command ss -tulnp shows it.",
-  "fr": "Aucun programme de Beonux n’écoute sur le réseau. La commande ss -tulnp le montre."
+  "en": "No program of Beonux listens for other computers. In ss -tulnp, lines with 127.0.0. are for this computer alone.",
+  "fr": "Aucun programme de Beonux n’écoute les autres ordinateurs. Dans ss -tulnp, les lignes avec 127.0.0. ne servent qu’à cet ordinateur."
  },
  {
   "always": true,
@@ -998,8 +1001,8 @@
     "beonux est prive"
    ]
   },
-  "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, open-meteo.com for the weather, GitHub for a new version of Beonux, Flathub and usebazaar.org for apps when Bazaar is open, and ip-api.com for your place if you turn automatic location on. Each of them sees your internet address. What you ask me stays on this computer. Apps and websites have rules of their own.",
-  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, open-meteo.com pour la météo, GitHub pour une nouvelle version de Beonux, Flathub et usebazaar.org pour les apps quand Bazaar est ouvert, et ip-api.com pour votre position si vous activez la localisation automatique. Chacun voit votre adresse Internet. Ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles."
+  "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, GitHub for a new version of Beonux, Flathub once a day for new versions of the apps you installed, and usebazaar.org when Bazaar is open. Your router looks up the names of websites, or Cloudflare if you turn on Private lookups. If you turn on the weather, it comes from open-meteo.com, and OpenStreetMap or Photon may look up a place. Each of them sees your internet address. My model came once from Hugging Face; what you ask me stays on this computer. Apps and websites have rules of their own. All of it is in System Settings, About, Privacy Policy.",
+  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, GitHub pour une nouvelle version de Beonux, Flathub une fois par jour pour les nouvelles versions des apps que vous avez installées, et usebazaar.org quand Bazaar est ouvert. Votre box cherche les adresses des sites web, ou Cloudflare si vous activez le DNS privé. Si vous activez la météo, elle vient d’open-meteo.com, et OpenStreetMap ou Photon peuvent chercher un lieu. Chacun voit votre adresse Internet. Mon modèle est venu une fois de Hugging Face ; ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles. Tout est dans Paramètres système, À propos."
  },
  {
   "when": {
@@ -1022,8 +1025,11 @@
     "ecran trop sombre"
    ]
   },
-  "en": "Open the panel left of the clock in the top bar and move the slider for brightness. The brightness keys of a laptop do the same. The slider needs a screen whose brightness the computer can set.",
-  "fr": "Ouvrez le panneau à gauche de l’horloge dans la barre du haut et déplacez le curseur de luminosité. Les touches de luminosité d’un portable font la même chose. Le curseur demande un écran dont l’ordinateur peut régler la luminosité."
+  "en": "Press {0} to open the control centre, or click its button at the right of the top bar, and move the slider for brightness. The brightness keys of a laptop do the same. The slider needs a screen whose brightness the computer can set.",
+  "fr": "Appuyez sur {0} pour ouvrir le centre de contrôle, ou cliquez sur son bouton à droite dans la barre du haut, et déplacez le curseur de luminosité. Les touches de luminosité d’un portable font la même chose. Le curseur demande un écran dont l’ordinateur peut régler la luminosité.",
+  "keys": [
+   "Control centre"
+  ]
  },
  {
   "when": {
@@ -1080,8 +1086,8 @@
     "agenda"
    ]
   },
-  "en": "Click the clock in the top bar. The calendar opens under it.",
-  "fr": "Cliquez sur l’horloge dans la barre du haut. Le calendrier s’ouvre dessous."
+  "en": "Click the clock in the top bar. The calendar opens under it. For your events, open Calendar.",
+  "fr": "Cliquez sur l’horloge dans la barre du haut. Le calendrier s’ouvre dessous. Pour vos événements, ouvrez Calendrier."
  },
  {
   "when": {
@@ -1099,7 +1105,218 @@
     "mettre reveil"
    ]
   },
-  "en": "Beonux has no alarm or timer yet. Bazaar has clock apps that do.",
-  "fr": "Beonux n’a pas encore d’alarme ni de minuteur. Bazaar propose des apps d’horloge qui en ont."
+  "en": "Open Clock. It has alarms, timers, a stopwatch and the time in other cities.",
+  "fr": "Ouvrez Horloge. L’app a des alarmes, des minuteurs, un chronomètre et l’heure d’autres villes."
+ },
+ {
+  "when": {
+   "en": [
+    "go back to previous version",
+    "previous version",
+    "go back to older version",
+    "undo update",
+    "version before",
+    "rollback"
+   ],
+   "fr": [
+    "revenir version precedente",
+    "version precedente",
+    "ancienne version",
+    "annuler mise jour"
+   ]
+  },
+  "en": "Open System Settings, General. At Your version, choose Go back, and restart the computer. Your files stay as they are. If Beonux does not start, choose another version in the menu that comes at the start.",
+  "fr": "Ouvrez Paramètres système, Général. À Votre version, choisissez Revenir en arrière, puis redémarrez l’ordinateur. Vos fichiers restent tels quels. Si Beonux ne démarre pas, choisissez une autre version dans le menu du démarrage."
+ },
+ {
+  "when": {
+   "en": [
+    "let agent use screen",
+    "agent see screen",
+    "ai agent",
+    "claude code",
+    "codex",
+    "agents"
+   ],
+   "fr": [
+    "agent voir ecran",
+    "agent ia",
+    "claude code",
+    "codex",
+    "agents"
+   ]
+  },
+  "en": "Open System Settings, Privacy & security, and switch on “Agents may ask to see and use the screen”. Beonux asks you each time, and Super, Alt and Escape stop the agent. What it sees goes to the service that the agent works with.",
+  "fr": "Ouvrez Paramètres système, Confidentialité et sécurité, et activez « Les agents peuvent demander à voir et à utiliser l’écran ». Beonux vous demande à chaque fois, et Super, Alt et Échap arrêtent l’agent. Ce qu’il voit part vers le service avec lequel il travaille."
+ },
+ {
+  "when": {
+   "en": [
+    "accessibility",
+    "larger pointer",
+    "bigger pointer",
+    "reduce motion"
+   ],
+   "fr": [
+    "accessibilite",
+    "pointeur plus grand",
+    "reduire mouvements"
+   ]
+  },
+  "en": "Open System Settings, Accessibility, for a larger pointer and less movement. The size of text is under Appearance.",
+  "fr": "Ouvrez Paramètres système, Accessibilité, pour un pointeur plus grand et moins de mouvements. La taille du texte est dans Apparence."
+ },
+ {
+  "when": {
+   "en": [
+    "write note",
+    "notes",
+    "notepad",
+    "take notes"
+   ],
+   "fr": [
+    "ecrire note",
+    "notes",
+    "bloc notes",
+    "prendre notes"
+   ]
+  },
+  "keys": [
+   "Launcher"
+  ],
+  "en": "Press {0}, type Notepad and press Enter. What you write is kept, also after a restart.",
+  "fr": "Appuyez sur {0}, tapez Bloc-notes, puis Entrée. Ce que vous écrivez est gardé, même après un redémarrage."
+ },
+ {
+  "when": {
+   "en": [
+    "play music",
+    "listen music",
+    "songs",
+    "playlist",
+    "audio player"
+   ],
+   "fr": [
+    "ecouter musique",
+    "musique",
+    "chansons",
+    "liste lecture",
+    "lecteur audio"
+   ]
+  },
+  "en": "Open Audio Player from the launcher. It finds the songs in your Music folder and plays MP3, FLAC, Ogg, Opus, AAC and ALAC.",
+  "fr": "Ouvrez Lecteur audio depuis le lanceur. Il trouve les chansons de votre dossier Musique et lit les fichiers MP3, FLAC, Ogg, Opus, AAC et ALAC."
+ },
+ {
+  "when": {
+   "en": [
+    "watch film",
+    "watch movie",
+    "play film",
+    "play video",
+    "video player",
+    "subtitles"
+   ],
+   "fr": [
+    "regarder film",
+    "regarder video",
+    "lire video",
+    "lecteur video",
+    "sous-titres"
+   ]
+  },
+  "en": "Open the film in Files, and Video Player plays it. Subtitles and other sound tracks have a button.",
+  "fr": "Ouvrez le film dans Fichiers : Lecteur vidéo le lit. Les sous-titres et les autres pistes de son ont un bouton."
+ },
+ {
+  "when": {
+   "en": [
+    "open pdf",
+    "read pdf",
+    "pdf",
+    "view photo",
+    "view photos",
+    "open picture"
+   ],
+   "fr": [
+    "ouvrir pdf",
+    "lire pdf",
+    "pdf",
+    "voir photo",
+    "voir photos",
+    "ouvrir image"
+   ]
+  },
+  "en": "Open the file in Files, and Preview shows it: PDF, PNG, JPEG, TIFF and HEIC. It changes nothing in the file. To fill in a form, take Papers from Bazaar.",
+  "fr": "Ouvrez le fichier dans Fichiers : Aperçu l’affiche, en PDF, PNG, JPEG, TIFF ou HEIC. Il ne change rien au fichier. Pour remplir un formulaire, prenez Papers dans Bazaar."
+ },
+ {
+  "when": {
+   "en": [
+    "usb stick",
+    "format usb stick",
+    "format stick",
+    "external disk",
+    "memory stick"
+   ],
+   "fr": [
+    "cle usb",
+    "formater cle usb",
+    "formater cle",
+    "disque externe"
+   ]
+  },
+  "en": "Put the stick in, and Files shows it. To format it, open Disks, choose the stick, then Format Partition in its menu. This erases everything on the stick.",
+  "fr": "Branchez la clé : Fichiers l’affiche. Pour la formater, ouvrez Disques, choisissez la clé, puis Formater la partition dans son menu. Tout ce qu’elle contient est effacé."
+ },
+ {
+  "when": {
+   "en": [
+    "weather",
+    "show weather",
+    "forecast"
+   ],
+   "fr": [
+    "meteo",
+    "afficher meteo",
+    "previsions"
+   ]
+  },
+  "en": "Open System Settings, Bar, and switch on “Show the weather”. It is off at first. Then it stands under the clock, for the city of your time zone or the place you choose.",
+  "fr": "Ouvrez Paramètres système, Barre, et activez « Afficher la météo ». Elle est désactivée au départ. Elle s’affiche ensuite sous l’horloge, pour la ville de votre fuseau horaire ou le lieu choisi."
+ },
+ {
+  "when": {
+   "en": [
+    "free space",
+    "disk space",
+    "storage",
+    "disk full"
+   ],
+   "fr": [
+    "espace libre",
+    "espace disque",
+    "stockage",
+    "disque plein"
+   ]
+  },
+  "en": "Open System Settings, General. Storage says how much room is left.",
+  "fr": "Ouvrez Paramètres système, Général. Stockage dit combien de place il reste."
+ },
+ {
+  "when": {
+   "en": [
+    "calculator",
+    "calculate",
+    "convert units"
+   ],
+   "fr": [
+    "calculatrice",
+    "calculer",
+    "convertir unites"
+   ]
+  },
+  "en": "Open Calculator from the launcher. It works out sums and converts units. A small one stands under the clock.",
+  "fr": "Ouvrez Calculatrice depuis le lanceur. Elle calcule et convertit les unités. Une petite se trouve sous l’horloge."
  }
 ]
