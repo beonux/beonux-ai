@@ -38,3 +38,8 @@ function apps(query, installed) {
     const exact = fits.filter(one => one.far === 0);
     return (exact.length ? exact : fits).slice(0, MOST).map(one => one.app);
 }
+
+// What the launcher says above its rows. "I do not know" is left out when a row below it does what the person asked for.
+function told(answer, source, found) {
+    return source === "none" && found.length ? "" : answer;
+}

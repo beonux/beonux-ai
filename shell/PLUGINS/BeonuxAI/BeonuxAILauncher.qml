@@ -13,12 +13,14 @@ Item {
     property string lastQuery: ""
     property string asked: ""
     property string aiAnswer: ""
+    // Where the answer comes from, and "none" when it only says that there is none.
+    property string source: ""
     // The question that the answer belongs to.
     property string answered: ""
     // What the launcher says while there is no answer yet.
     readonly property string waiting: lastQuery !== answered ? I18n.trFor("beonuxAI", "Beonux AI looks for an answer.") : ""
     // The launcher shows this in full above its rows, which hold one line each.
-    readonly property string answer: lastQuery === answered ? aiAnswer : ""
+    readonly property string answer: lastQuery === answered ? Opening.told(aiAnswer, source, appsFor(answered)) : ""
     property var searchHits: []
 
     Process {
@@ -33,9 +35,11 @@ Item {
                 try {
                     const parsed = JSON.parse(this.text)
                     root.aiAnswer = parsed.answer || ""
+                    root.source = parsed.source || ""
                     root.searchHits = parsed.related || []
                 } catch (e) {
                     root.aiAnswer = this.text.trim()
+                    root.source = ""
                 }
                 root.answered = root.asked
                 // The launcher asks for the items once per question, and again when it is told.
@@ -48,6 +52,10 @@ Item {
         if (pluginService) {
             trigger = pluginService.loadPluginData("beonuxAI", "trigger", "?")
         }
+    }
+
+    function appsFor(question) {
+        return Opening.apps(question, DesktopEntries.applications.values)
     }
 
     function queryAssistant(q) {
@@ -139,12 +147,12 @@ Item {
         if (q.length >= 2 && !q.startsWith("=")) {
             queryAssistant(q)
             const ready = root.answered === q
-            if (ready && root.aiAnswer) {
+            if (ready && root.answer) {
                 items.unshift({
                     name: I18n.trFor("beonuxAI", "Copy this answer"),
                     icon: "material:content_copy",
                     comment: I18n.trFor("beonuxAI", "Answer from Beonux AI"),
-                    action: "copy:" + root.aiAnswer,
+                    action: "copy:" + root.answer,
                     categories: ["Beonux AI"]
                 })
             }
@@ -159,7 +167,7 @@ Item {
             }
         }
         // Nothing opens by itself: a person chooses the row.
-        items.unshift(...Opening.apps(q, DesktopEntries.applications.values).map(app => ({
+        items.unshift(...appsFor(q).map(app => ({
             name: I18n.trFor("beonuxAI", "Open %1").arg(app.name),
             icon: app.icon || "material:apps",
             comment: I18n.trFor("beonuxAI", "An app on this computer"),

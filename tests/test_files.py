@@ -64,7 +64,7 @@ class TestFiles(unittest.TestCase):
         self.assertIn('root.pluginService?.requestLauncherUpdate("beonuxAI")', page)
         self.assertNotIn("itemsChanged", page)
         self.assertIn("const ready = root.answered === q", page)
-        self.assertIn("if (ready && root.aiAnswer)", page)
+        self.assertIn("if (ready && root.answer)", page)
         # The launcher left it out unless it held the words of the question.
         self.assertIn("_preScored: 1000 - at", page)
 
