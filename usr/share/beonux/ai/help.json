@@ -110,7 +110,7 @@
    ]
   },
   "en": "Open Bazaar from the dock or the launcher. Search for the app there to install or remove it. System Settings, Apps, also has ten programs that one press installs.",
-  "fr": "Ouvrez Bazaar depuis le Dock ou le lanceur. Cherchez-y l’app pour l’installer ou la supprimer. Paramètres système, Apps, propose aussi dix programmes qui s’installent d’un seul clic."
+  "fr": "Ouvrez Bazaar depuis le Dock ou le lanceur. Cherchez-y l’app pour l’installer ou la supprimer. Paramètres système, Applications, propose aussi dix programmes qui s’installent d’un seul clic."
  },
  {
   "when": {
@@ -1001,8 +1001,8 @@
     "beonux est prive"
    ]
   },
-  "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, GitHub for a new version of Beonux, Flathub once a day for new versions of the apps you installed, and usebazaar.org when Bazaar is open. Your router looks up the names of websites, or Cloudflare if you turn on Private lookups. If you turn on the weather, it comes from open-meteo.com, and OpenStreetMap or Photon may look up a place. Each of them sees your internet address. My model came once from Hugging Face; what you ask me stays on this computer. Apps and websites have rules of their own. All of it is in System Settings, About, Privacy Policy.",
-  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, GitHub pour une nouvelle version de Beonux, Flathub une fois par jour pour les nouvelles versions des apps que vous avez installées, et usebazaar.org quand Bazaar est ouvert. Votre box cherche les adresses des sites web, ou Cloudflare si vous activez le DNS privé. Si vous activez la météo, elle vient d’open-meteo.com, et OpenStreetMap ou Photon peuvent chercher un lieu. Chacun voit votre adresse Internet. Mon modèle est venu une fois de Hugging Face ; ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles. Tout est dans Paramètres système, À propos, Politique de confidentialité."
+  "en": "Beonux sends its makers nothing about you. The computer does ask some servers: time servers for the time, GitHub for a new version of Beonux, Flathub for the list of apps after your first sign-in and then once a day for new versions of the apps you installed, and usebazaar.org when Bazaar is open. Your router looks up the names of websites, or Cloudflare if you turn on Private lookups. If you turn on the weather, it comes from open-meteo.com, and OpenStreetMap or Photon may look up a place. Each of them sees your internet address. My model came once from Hugging Face; what you ask me stays on this computer. Apps and websites have rules of their own. All of it is in System Settings, About, Privacy Policy.",
+  "fr": "Beonux n’envoie rien sur vous à ses auteurs. L’ordinateur interroge toutefois quelques serveurs : des serveurs de temps pour l’heure, GitHub pour une nouvelle version de Beonux, Flathub pour la liste des apps après votre première session, puis une fois par jour pour les nouvelles versions des apps que vous avez installées, et usebazaar.org quand Bazaar est ouvert. Votre box cherche les adresses des sites web, ou Cloudflare si vous activez le DNS privé. Si vous activez la météo, elle vient d’open-meteo.com, et OpenStreetMap ou Photon peuvent chercher un lieu. Chacun voit votre adresse Internet. Mon modèle est venu une fois de Hugging Face ; ce que vous me demandez reste sur cet ordinateur. Les apps et les sites web ont leurs propres règles. Tout est dans Paramètres système, À propos, Politique de confidentialité."
  },
  {
   "when": {
@@ -1203,7 +1203,7 @@
    ]
   },
   "en": "Open Audio Player from the launcher. It finds the songs in your Music folder and plays MP3, FLAC, Ogg, Opus, AAC and ALAC.",
-  "fr": "Ouvrez Lecteur audio depuis le lanceur. Il trouve les chansons de votre dossier Musique et lit les fichiers MP3, FLAC, Ogg, Opus, AAC et ALAC."
+  "fr": "Ouvrez Lecteur audio depuis le lanceur. Il trouve les morceaux de votre dossier Musique et lit les fichiers MP3, FLAC, Ogg, Opus, AAC et ALAC."
  },
  {
   "when": {
