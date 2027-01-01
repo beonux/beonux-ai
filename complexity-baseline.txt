@@ -1,5 +1,4 @@
 # Functions and files over a limit of the standard. This list may only shrink.
 scripts/sbom.py::list_tracked_files cyclomatic=14
-tests/test_assist.py lines=521
 usr/lib/beonux-ai/beonux_agent/desktop.py::allow cyclomatic=13
 usr/lib/beonux-ai/beonux_agent/server.py::sort cyclomatic=15
